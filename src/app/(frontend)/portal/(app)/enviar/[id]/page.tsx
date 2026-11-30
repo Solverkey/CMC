@@ -1,9 +1,11 @@
-import Link from 'next/link'
+import { Enlace as Link } from '@/components/Enlace'
 import { notFound, redirect } from 'next/navigation'
 import { BotonDescarga } from '@/components/BotonDescarga'
 import { FormAccion } from '@/components/FormAccion'
 import { VisorArchivo } from '@/components/VisorArchivo'
+import { SelectorCatalogo, SelectorInstalacion } from '@/components/Selectores'
 import { resolverEnvio } from '@/app/(frontend)/portal/acciones'
+import { conversacionDeEnvio } from '@/datos/adjuntos'
 import { categoriasDeEmpresa, envioPorId, listarDocumentos } from '@/datos/consultas'
 import type { Documento, Empresa } from '@/datos/tipos'
 import { contexto, fmt, idDe } from '@/lib/payload'
@@ -19,9 +21,10 @@ export default async function RevisarEnvio({ params }: { params: Promise<{ id: s
   const envio = await envioPorId(id, user)
   if (!envio) notFound()
   const empresaId = String(idDe(envio.empresa))
-  const [categorias, documentos] = await Promise.all([
+  const [categorias, documentos, conversacion] = await Promise.all([
     categoriasDeEmpresa(empresaId, { archivadas: false }),
     listarDocumentos(user, 'AND empresa_id = $1 ORDER BY titulo', [Number(empresaId)], 500),
+    conversacionDeEnvio(envio.id),
   ])
   const empresa = envio.empresa as Empresa
   const relacionado = envio.documentoRelacionado as Documento | null
@@ -40,6 +43,11 @@ export default async function RevisarEnvio({ params }: { params: Promise<{ id: s
             {envio.nuevaCaducidad ? ` · caducidad propuesta ${fmt(envio.nuevaCaducidad)}` : ''}
           </p>
           {envio.comentario && <p>{envio.comentario}</p>}
+          {conversacion && (
+            <p className="small">
+              Viene de un archivo de la conversación <Link href={`/portal/mensajes/${conversacion.hilo_id}`}>{conversacion.asunto}</Link>. Al publicarlo, quedará enlazado a ella.
+            </p>
+          )}
         </div>
       {!envio.url && <p className="muted">Este envío no tiene archivo.</p>}
       {envio.estado !== 'pendiente' ? (
@@ -55,15 +63,12 @@ export default async function RevisarEnvio({ params }: { params: Promise<{ id: s
             </select>
           </div>
           <div className="field">
-            <label htmlFor="categoriaDestino">Categoría, si es nuevo</label>
-            <select className="input" id="categoriaDestino" name="categoriaDestino">
-              <option value="">Elegir</option>
-              {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-            </select>
+            <label htmlFor="categoriaDestino">Instalación, si es nuevo</label>
+            <SelectorInstalacion id="categoriaDestino" name="categoriaDestino" empresaId={empresaId} instalaciones={categorias.map((c) => ({ id: String(c.id), nombre: c.nombre }))} />
           </div>
           <div className="row">
-            <div className="field" style={{ flex: '1 1 140px' }}><label htmlFor="tituloFinal">Nombre definitivo</label><input className="input" id="tituloFinal" name="tituloFinal" defaultValue={envio.titulo} /></div>
-            <div className="field" style={{ flex: '1 1 120px' }}><label htmlFor="relacionFinal">Tipo de relación</label><input className="input" id="relacionFinal" name="relacionFinal" defaultValue={envio.relacion ?? 'Renovación'} /></div>
+            <div className="field" style={{ flex: '1 1 200px' }}><label htmlFor="tituloFinal">Nombre definitivo</label><SelectorCatalogo tipo="documento" etiqueta="Nombre definitivo" id="tituloFinal" name="tituloFinal" valor={envio.titulo} /></div>
+            <div className="field" style={{ flex: '1 1 160px' }}><label htmlFor="relacionFinal">Tipo de relación</label><SelectorCatalogo tipo="relacion" etiqueta="Tipo de relación" id="relacionFinal" name="relacionFinal" valor={envio.relacion ?? 'Renovación'} /></div>
           </div>
           <div className="row">
             <div className="field" style={{ flex: '1 1 0' }}><label htmlFor="fechaEmision">Emisión</label><input className="input" id="fechaEmision" name="fechaEmision" type="date" /></div>

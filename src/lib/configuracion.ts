@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import crypto from 'crypto'
 import { PLANTILLAS, type ClavePlantilla, type Plantilla } from './plantillas'
 import { ahora, bit, ejecutar, filas, num, uno } from './db'
@@ -28,7 +29,7 @@ export type Config = {
 const n = (v: unknown, d: number) => (typeof v === 'number' && !Number.isNaN(v) ? v : typeof v === 'string' && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : d)
 
 /** Configuración de la plataforma con los valores por defecto del informe para lo que no se haya guardado. */
-export async function leerConfiguracion(): Promise<Config> {
+export const leerConfiguracion = cache(async function leerConfiguracion(): Promise<Config> {
   const g = ((await uno<Record<string, unknown>>('SELECT * FROM configuracion ORDER BY id LIMIT 1').catch(() => null)) ?? {}) as Record<string, unknown>
   const cats = g.id
     ? await filas<Record<string, unknown>>('SELECT * FROM configuracion_plantilla_categorias WHERE _parent_id = $1 ORDER BY _order', [g.id])
@@ -54,7 +55,7 @@ export async function leerConfiguracion(): Promise<Config> {
     frecuenciaCaducado: g.frecuencia_caducado === 'mensual' ? 'mensual' : 'semanal',
     maxRecordatoriosCaducado: n(g.max_recordatorios_caducado, 6),
     remitenteNombre: String(g.remitente_nombre || process.env.EMAIL_FROM_NAME || 'CMC · Portal documental'),
-    remitenteEmail: String(g.remitente_email || process.env.EMAIL_FROM || 'avisos@localhost'),
+    remitenteEmail: String(g.remitente_email || process.env.EMAIL_FROM || ''),
     responderA: (g.responder_a as string) || process.env.EMAIL_REPLY_TO || undefined,
     logoUrl,
     logoId: g.logo_id == null ? null : Number(g.logo_id),
@@ -75,7 +76,7 @@ export async function leerConfiguracion(): Promise<Config> {
     },
     cruda: g,
   }
-}
+})
 
 export type GuardarConfig = {
   antelacionMeses: number
@@ -154,4 +155,4 @@ export async function guardarConfiguracion(datos: GuardarConfig) {
   }
 }
 
-export const urlServidor = () => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+export { urlServidor } from './url'

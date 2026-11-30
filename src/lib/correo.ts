@@ -1,7 +1,7 @@
 import { after } from 'next/server'
 import nodemailer from 'nodemailer'
 import { registrar } from './actividad'
-import type { Ctx } from './ctx'
+import { ctxSistema, type Ctx } from './ctx'
 import { firmar } from './cifrado'
 import { leerConfiguracion, urlServidor, type Config } from './configuracion'
 import { ahora, ejecutar, filas, jsonParam, jsonSql, uno } from './db'
@@ -49,6 +49,11 @@ ${enlace && boton ? `<p style="margin:24px 0"><a href="${escaparHtml(enlace)}" s
 </table></td></tr></table>${pixel ? `<img src="${pixel}" width="1" height="1" alt="" style="display:block">` : ''}
 </body></html>`
 }
+
+/** Hay servidor de correo. Sin él, en local los correos se escriben en la consola; en Vercel no salen y se marcan como no enviados. */
+export const correoConfigurado = () => Boolean(process.env.SMTP_HOST)
+export const correoSinConfigurarEnServidor = () => !correoConfigurado() && Boolean(process.env.VERCEL)
+export const MOTIVO_SIN_SMTP = 'No enviado: el servidor de correo (SMTP) no está configurado.'
 
 const transporte = () =>
   process.env.SMTP_HOST
@@ -106,7 +111,7 @@ export async function programarCorreo(req: Ctx, p: Programar) {
     if (!correo) continue
     const pixel = `${urlServidor()}/api/correos/${correo.id}/abierto?f=${firmar(String(correo.id), 'pixel')}`
     const html = maquetar(cfg, { asunto, cuerpo, boton: t.boton, enlace: p.enlace, pixel })
-    const desde = `"${cfg.remitenteNombre.replace(/"/g, '')}" <${cfg.remitenteEmail}>`
+    const desde = `"${cfg.remitenteNombre.replace(/"/g, '')}" <${cfg.remitenteEmail || 'avisos@localhost'}>`
     await ejecutar(`INSERT INTO payload_kv (key, data) VALUES ($1, ${jsonSql(2)})`, [
       `correo:${correo.id}`,
       jsonParam({ html, desde, responderA: p.responderA ?? cfg.responderA ?? '', intentos: 0 }),
@@ -130,8 +135,9 @@ function enviarAlResponder() {
 
 /** Envía los correos pendientes. El cron nocturno llama aquí con un límite alto. */
 export async function vaciarCola(limite = 50) {
+  // Solo los que aún tienen su contenido guardado: los descartados no deben ocupar la cola para siempre.
   const pendientes = await filas<{ id: number; para: string; asunto: string; empresa_id: number | null }>(
-    `SELECT id, para, asunto, empresa_id FROM correos WHERE estado IN ('pendiente', 'error') ORDER BY id LIMIT $1`,
+    `SELECT id, para, asunto, empresa_id FROM correos c WHERE estado IN ('pendiente', 'error') AND EXISTS (SELECT 1 FROM payload_kv k WHERE k.key = 'correo:' || c.id) ORDER BY id LIMIT $1`,
     [limite],
   )
   const mailer = transporte()
@@ -140,8 +146,17 @@ export async function vaciarCola(limite = 50) {
   for (const correo of pendientes) {
     const guardado = await uno<{ data: unknown }>('SELECT data FROM payload_kv WHERE key = $1', [`correo:${correo.id}`])
     const data = (typeof guardado?.data === 'string' ? JSON.parse(guardado.data) : guardado?.data) as { html?: string; desde?: string; responderA?: string; intentos?: number } | null
-    if (!data?.html || !data.desde) continue
-    if ((data.intentos ?? 0) >= 4) continue
+    if (!data?.html || !data.desde || (data.intentos ?? 0) >= 4) {
+      await ejecutar('DELETE FROM payload_kv WHERE key = $1', [`correo:${correo.id}`])
+      continue
+    }
+    if (correoSinConfigurarEnServidor()) {
+      // Sin servidor de correo no se puede decir que se ha enviado: queda como no enviado y con el motivo.
+      await ejecutar(`UPDATE correos SET estado = 'error', error = $2, updated_at = $3 WHERE id = $1`, [correo.id, MOTIVO_SIN_SMTP, ahora()])
+      await ejecutar('DELETE FROM payload_kv WHERE key = $1', [`correo:${correo.id}`])
+      errores++
+      continue
+    }
     try {
       const res = await mailer.sendMail({
         from: data.desde,
@@ -167,4 +182,63 @@ export async function vaciarCola(limite = 50) {
     }
   }
   return { revisados: pendientes.length, enviados, errores }
+}
+
+// ——— Seguimiento: webhook del proveedor y píxel de apertura ———
+
+const ESTADOS_EVENTO: Record<string, 'entregado' | 'abierto' | 'rebotado' | 'error'> = {
+  delivered: 'entregado',
+  'email.delivered': 'entregado',
+  entregado: 'entregado',
+  opened: 'abierto',
+  'email.opened': 'abierto',
+  abierto: 'abierto',
+  bounced: 'rebotado',
+  bounce: 'rebotado',
+  'email.bounced': 'rebotado',
+  rebotado: 'rebotado',
+  complained: 'rebotado',
+  'email.complained': 'rebotado',
+  failed: 'error',
+  dropped: 'error',
+}
+
+type FilaCorreo = { id: number; asunto: string; para: string; empresa_id: number | null; estado: string | null }
+
+/** Anota un evento de entrega. El estado solo avanza (pendiente → enviado → entregado → abierto); rebote y error mandan siempre. */
+export async function marcarCorreo(correo: FilaCorreo, evento: 'entregado' | 'abierto' | 'rebotado' | 'error') {
+  const orden = ['pendiente', 'enviado', 'entregado', 'abierto']
+  const avanza = evento === 'rebotado' || evento === 'error' || orden.indexOf(evento) > orden.indexOf(correo.estado ?? 'pendiente')
+  const campo = { entregado: 'entregado_en', abierto: 'abierto_en', rebotado: 'rebote_en', error: 'rebote_en' }[evento]
+  const momento = ahora()
+  await ejecutar(`UPDATE correos SET ${campo} = $2, ${avanza ? 'estado = $3,' : ''} updated_at = $2 WHERE id = $1`, avanza ? [correo.id, momento, evento] : [correo.id, momento])
+  await registrar(ctxSistema(), {
+    accion: ({ entregado: 'correo_entregado', abierto: 'correo_abierto', rebotado: 'correo_rebotado', error: 'correo_error' } as const)[evento],
+    descripcion: `Correo «${correo.asunto}» a ${correo.para}: ${evento}`,
+    empresa: correo.empresa_id,
+    coleccion: 'correos',
+    registroId: correo.id,
+  })
+}
+
+/**
+ * Webhook del proveedor de correo (/api/correos/eventos?secreto=… o cabecera x-webhook-secret).
+ * Acepta { messageId, evento } o los formatos de Resend, Postmark y SendGrid, sueltos o en lista.
+ */
+export async function eventosCorreo(cuerpo: unknown) {
+  const eventos = (Array.isArray(cuerpo) ? cuerpo : [cuerpo]) as Record<string, any>[] // eslint-disable-line @typescript-eslint/no-explicit-any
+  let procesados = 0
+  for (const ev of eventos) {
+    if (!ev || typeof ev !== 'object') continue
+    const tipo = String(ev.evento ?? ev.type ?? ev.RecordType ?? ev.event ?? '').toLowerCase()
+    const messageId = String(ev.messageId ?? ev.data?.email_id ?? ev.MessageID ?? ev['smtp-id'] ?? '').replace(/[<>]/g, '')
+    const estado = ESTADOS_EVENTO[tipo]
+    if (!estado || !messageId) continue
+    const correo = await uno<FilaCorreo>('SELECT id, asunto, para, empresa_id, estado FROM correos WHERE message_id = $1 OR message_id = $2 LIMIT 1', [messageId, `<${messageId}>`])
+    if (correo) {
+      await marcarCorreo(correo, estado)
+      procesados++
+    }
+  }
+  return procesados
 }

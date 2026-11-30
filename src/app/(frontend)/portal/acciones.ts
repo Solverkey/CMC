@@ -4,16 +4,18 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { administraEmpresa } from '@/access'
 import { contexto, idDe } from '@/lib/payload'
+import { registrar } from '@/lib/actividad'
 import { restarMeses } from '@/lib/estado'
 import { PLANTILLAS, type ClavePlantilla } from '@/lib/plantillas'
 import { guardarConfiguracion as persistirConfig } from '@/lib/configuracion'
 import { crearClave, revocarClave as borrarClave } from '@/mcp/claves'
-import { cambiarRol, enviarInvitacion, invitarUsuario, quitarAcceso } from '@/servicios/usuarios'
+import { cambiarEquipoCmc, cambiarRol, enviarInvitacion, invitarCmc, invitarUsuario, quitarAcceso } from '@/servicios/usuarios'
 import { usuarioPorId } from '@/datos/usuarios'
 import { empresaPorId } from '@/datos/consultas'
 import { actualizarCategoria, actualizarDocumento, actualizarEmpresa, crearEmpresa, crearMedia, resolverEnvio as publicarEnvio } from '@/datos/operaciones'
-import { crearCatalogo, desactivarCatalogo } from '@/lib/catalogo'
-import { gestionarHilo as actualizarHilo } from '@/servicios/comunicacion'
+import { crearCatalogo, desactivarCatalogo, type Efecto } from '@/lib/catalogo'
+import { adjuntoADocumento, gestionarHilo as actualizarHilo, vincularDocumento } from '@/servicios/comunicacion'
+import * as Selectores from '@/servicios/selectores'
 import type { Fichero } from '@/lib/subidas'
 
 export type Resultado = { ok?: string; error?: string; clave?: string } | null
@@ -146,7 +148,8 @@ export async function crearSelector(_: Resultado, f: FormData): Promise<Resultad
     const { req } = await comoCmc()
     const tipo = campo(f, 'tipo')
     if (!['categoria', 'documento', 'relacion'].includes(tipo)) throw new Error('Tipo no válido.')
-    await crearCatalogo(req, tipo as 'categoria' | 'documento' | 'relacion', campo(f, 'nombre'))
+    const efectos = f.getAll('efectos').map(String) as Efecto[]
+    await crearCatalogo(req, tipo as 'categoria' | 'documento' | 'relacion', campo(f, 'nombre'), efectos)
     return 'Opción añadida.'
   })
 }
@@ -243,9 +246,9 @@ export async function guardarConfiguracion(_: Resultado, f: FormData): Promise<R
     const meses = f.getAll('catMeses').map((v) => String(v).trim())
     const gestiones = f.getAll('catGestion').map((v) => String(v))
     const descripciones = f.getAll('catDescripcion').map((v) => String(v).trim())
-    if (!nombres.length) throw new Error('Añada al menos una categoría a la plantilla de alta.')
+    if (!nombres.length) throw new Error('Añada al menos una instalación a la plantilla de alta.')
     const plantillaCategorias = nombres.map((nombre, i) => {
-      if (!nombre) throw new Error('Cada categoría de la plantilla necesita un nombre.')
+      if (!nombre) throw new Error('Cada instalación de la plantilla necesita un nombre.')
       const g = gestiones[i] ?? ''
       if (g && g !== 'gestionado' && g !== 'no_gestionado') throw new Error(`Modalidad no válida en «${nombre}».`)
       let antelacionMeses: number | null = null
@@ -286,6 +289,7 @@ export async function guardarConfiguracion(_: Resultado, f: FormData): Promise<R
       conservarOriginal: f.get('conservarOriginal') === 'on',
       plantillaCategorias,
     })
+    await registrar(req, { accion: 'edicion', descripcion: 'Configuración de la plataforma actualizada (avisos, correo, imágenes o plantilla de alta)', coleccion: 'configuracion' })
     revalidatePath('/portal')
     revalidatePath('/portal/almacenamiento')
     return 'Configuración guardada.'
@@ -298,4 +302,100 @@ export async function revocarClave(_: Resultado, f: FormData): Promise<Resultado
     await borrarClave(req, campo(f, 'id'))
     return 'Acceso revocado.'
   })
+}
+
+export async function invitarEquipo(_: Resultado, f: FormData): Promise<Resultado> {
+  const { req } = await contexto()
+  return ejecutar('/portal/usuarios', async () => {
+    await invitarCmc(req, { email: campo(f, 'email'), nombre: campo(f, 'nombre') || undefined })
+    return `Invitación enviada a ${campo(f, 'email')}. Al entrar tendrá que activar el doble factor.`
+  })
+}
+
+export async function cambiarEquipo(_: Resultado, f: FormData): Promise<Resultado> {
+  const { req } = await contexto()
+  return ejecutar('/portal/usuarios', async () => {
+    const accion = campo(f, 'accion')
+    if (accion === 'desactivar') await cambiarEquipoCmc(req, campo(f, 'usuario'), { activo: false })
+    else if (accion === 'activar') await cambiarEquipoCmc(req, campo(f, 'usuario'), { activo: true })
+    else if (accion === 'avisos-si') await cambiarEquipoCmc(req, campo(f, 'usuario'), { recibeAvisos: true })
+    else if (accion === 'avisos-no') await cambiarEquipoCmc(req, campo(f, 'usuario'), { recibeAvisos: false })
+    else throw new Error('Acción no válida.')
+    return 'Equipo actualizado.'
+  })
+}
+
+export async function incorporarAdjunto(_: Resultado, f: FormData): Promise<Resultado> {
+  const { req } = await contexto()
+  try {
+    const r = await adjuntoADocumento(req, {
+      adjunto: campo(f, 'adjunto'),
+      documento: campo(f, 'documento'),
+      relacion: campo(f, 'relacion'),
+      nuevaCaducidad: fecha(f, 'nuevaCaducidad'),
+      nuevoAviso: fecha(f, 'nuevoAviso'),
+    })
+    revalidatePath(`/portal/documentos/${r.documento.id}`)
+    revalidatePath('/portal/mensajes', 'layout')
+    return { ok: `Añadido al documento «${r.documento.titulo}».` }
+  } catch (e) {
+    return { error: (e as Error).message || 'No se ha podido añadir.' }
+  }
+}
+
+export async function vincularDocumentoHilo(_: Resultado, f: FormData): Promise<Resultado> {
+  const { req } = await contexto()
+  return ejecutar(`/portal/mensajes/${campo(f, 'hilo')}`, async () => {
+    const documento = campo(f, 'documento')
+    await vincularDocumento(req, campo(f, 'hilo'), documento || null)
+    return documento ? 'Conversación vinculada al documento.' : 'Conversación desvinculada.'
+  })
+}
+
+// ── Selectores editables desde el propio formulario ──────────────────────────
+export type RespuestaSelector<T> = { ok: true; dato: T } | { ok: false; error: string }
+
+async function selector<T>(fn: (req: Awaited<ReturnType<typeof contexto>>['req']) => Promise<T>): Promise<RespuestaSelector<T>> {
+  try {
+    const { req } = await comoCmc()
+    const dato = await fn(req)
+    revalidatePath('/portal', 'layout')
+    return { ok: true, dato }
+  } catch (e) {
+    return { ok: false, error: (e as Error).message || 'No se ha podido guardar.' }
+  }
+}
+
+type TipoNombre = 'documento' | 'relacion' | 'categoria'
+const tipoValido = (t: string): TipoNombre => {
+  if (t !== 'documento' && t !== 'relacion' && t !== 'categoria') throw new Error('Tipo no válido.')
+  return t
+}
+
+export async function selectorCrearInstalacion(empresa: string, nombre: string) {
+  return selector((req) => Selectores.crearInstalacion(req, empresa, nombre))
+}
+export async function selectorRenombrarInstalacion(id: string, nombre: string) {
+  return selector((req) => Selectores.renombrarInstalacion(req, id, nombre))
+}
+export async function selectorQuitarInstalacion(id: string) {
+  return selector((req) => Selectores.quitarInstalacion(req, id))
+}
+export async function selectorDocumentosDeInstalacion(id: string) {
+  return selector(() => Selectores.documentosDeInstalacion(id))
+}
+export async function selectorOpciones(tipo: string) {
+  return selector((req) => Selectores.opcionesCatalogo(req, tipoValido(tipo)))
+}
+export async function selectorUsos(tipo: string, nombre: string) {
+  return selector((req) => Selectores.usosDeNombre(req, tipoValido(tipo), nombre))
+}
+export async function selectorCrear(tipo: string, nombre: string, efectos?: string[]) {
+  return selector((req) => Selectores.crearEnCatalogo(req, tipoValido(tipo), nombre, efectos))
+}
+export async function selectorRenombrar(tipo: string, actual: string, nombre: string) {
+  return selector((req) => Selectores.renombrarEnCatalogo(req, tipoValido(tipo), actual, nombre))
+}
+export async function selectorQuitar(tipo: string, nombre: string) {
+  return selector((req) => Selectores.quitarDeCatalogo(req, tipoValido(tipo), nombre))
 }
