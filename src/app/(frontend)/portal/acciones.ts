@@ -202,7 +202,7 @@ export async function resolverEnvio(_: Resultado, f: FormData): Promise<Resultad
       req,
       campo(f, 'id'),
       decision === 'rechazado'
-        ? { estado: 'rechazado', motivoRechazo: campo(f, 'motivoRechazo') }
+        ? { estado: 'rechazado' as const, motivoRechazo: campo(f, 'motivoRechazo'), empresaDestino: campo(f, 'empresaDestino') ? Number(campo(f, 'empresaDestino')) : null }
         : {
             estado: 'publicado',
             documentoDestino: campo(f, 'documentoDestino') ? Number(campo(f, 'documentoDestino')) : null,
@@ -212,6 +212,7 @@ export async function resolverEnvio(_: Resultado, f: FormData): Promise<Resultad
             fechaEmision: fecha(f, 'fechaEmision'),
             fechaCaducidad: fecha(f, 'fechaCaducidad'),
             fechaAviso: fecha(f, 'fechaAviso'),
+            empresaDestino: campo(f, 'empresaDestino') ? Number(campo(f, 'empresaDestino')) : null,
           },
     )
     revalidatePath('/portal/enviar')

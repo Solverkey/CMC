@@ -2,9 +2,16 @@ import type { Metadata } from 'next'
 import { BandaContacto, CabeceraPagina, Parrafos } from '@/components/web/Bloques'
 import { leerWeb } from '@/lib/web'
 
+const PASOS = [
+  ['1', 'Revisión del punto de partida', 'Analizamos el proyecto, la documentación disponible y el estado del expediente antes de comprometer un alcance o un plazo.'],
+  ['2', 'Propuesta con alcance cerrado', 'Definimos qué asume CMC, qué corresponde a la Administración y qué debe aportar el cliente, para evitar zonas grises durante la tramitación.'],
+  ['3', 'Ejecución con interlocutor único', 'Una misma persona responde del expediente y coordina internamente a los perfiles técnicos que hagan falta en cada momento.'],
+  ['4', 'Cierre documentado', 'Entregamos el expediente ordenado y trazable, en condiciones de ser revisado por la Administración, por la propiedad o por un auditor.'],
+]
+
 export const metadata: Metadata = {
   title: 'Quiénes somos',
-  description: 'CMC trabaja desde el año 2000 en calidad y medio ambiente, con un equipo de biólogos e ingenieros en Logroño y Burgos.',
+  description: 'CMC nace en el año 2000 en Logroño. Consultoría, ingeniería y asesoramiento técnico para empresas, promotores y administraciones.',
   alternates: { canonical: '/quienes-somos' },
 }
 
@@ -12,7 +19,7 @@ export default async function QuienesSomos() {
   const web = await leerWeb()
   return (
     <>
-      <CabeceraPagina antetitulo="Quiénes somos" titulo="Más de veinte años en calidad y medio ambiente" />
+      <CabeceraPagina antetitulo="Quiénes somos" titulo="Más de 25 años de experiencia al servicio de nuestros clientes" />
 
       <section className="section container reparto">
         <div className="stack reparto__ancho" style={{ gap: 16 }}>
@@ -22,7 +29,7 @@ export default async function QuienesSomos() {
         <dl className="cifras reparto__estrecho">
           <div><dt>Desde</dt><dd>2000</dd></div>
           <div><dt>Sedes</dt><dd>{web.sedes.length}</dd></div>
-          <div><dt>Áreas</dt><dd>Calidad y medio ambiente</dd></div>
+          <div><dt>Áreas</dt><dd>4</dd></div>
         </dl>
       </section>
 
@@ -30,7 +37,7 @@ export default async function QuienesSomos() {
         <div className="section container stack" style={{ gap: 32 }}>
           <div className="stack" style={{ gap: 8, maxWidth: 680 }}>
             <p className="eyebrow">Equipo</p>
-            <h2 className="titulo-seccion">Formación técnica y experiencia de campo</h2>
+            <h2 className="titulo-seccion">El equipo con el que va a trabajar</h2>
           </div>
           <div className="grid-auto">
             {web.profesionales.map((p) => (
@@ -40,6 +47,22 @@ export default async function QuienesSomos() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="section container stack" style={{ gap: 32 }}>
+        <div className="stack" style={{ gap: 8, maxWidth: 680 }}>
+          <p className="eyebrow">Cómo trabajamos</p>
+          <h2 className="titulo-seccion">Un interlocutor, un expediente cerrado</h2>
+        </div>
+        <div className="grid-auto">
+          {PASOS.map(([n, titulo, texto]) => (
+            <article key={n} className="card stack" style={{ gap: 8 }}>
+              <p className="eyebrow">{n}</p>
+              <h3>{titulo}</h3>
+              <p className="muted">{texto}</p>
+            </article>
+          ))}
         </div>
       </section>
 

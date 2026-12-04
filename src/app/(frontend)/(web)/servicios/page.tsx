@@ -6,7 +6,7 @@ import { AREAS, leerWeb, serviciosPublicados } from '@/lib/web'
 
 export const metadata: Metadata = {
   title: 'Servicios',
-  description: 'Implantación ISO 9001 e ISO 14001, EFQM, auditorías, estudios de impacto ambiental, seguimientos de fauna y flora, restauración, licencias ambientales y tramitaciones.',
+  description: 'Medio ambiente, sistemas de gestión, líneas eléctricas, legalización de instalaciones y asesoría técnica en seguridad industrial.',
   alternates: { canonical: '/servicios' },
 }
 
@@ -16,8 +16,8 @@ export default async function ServiciosPage() {
 
   return (
     <>
-      <CabeceraPagina antetitulo="Servicios" titulo="Calidad, medio ambiente y gestión">
-        <p className="lead muted">Le acompañamos desde el diagnóstico inicial hasta la certificación, la autorización o el seguimiento en explotación.</p>
+      <CabeceraPagina antetitulo="Servicios" titulo="Medio ambiente, calidad, ingeniería y asesoría">
+        <p className="lead muted">Del expediente ambiental a la instalación en servicio, con la documentación que la Administración puede resolver.</p>
         <nav aria-label="Áreas" className="row">
           {grupos.map((g) => (
             <a key={g.value} href={`#${g.value}`} className="btn btn--secondary btn--sm">{g.label}</a>

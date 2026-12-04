@@ -1,13 +1,14 @@
 import { Enlace as Link } from '@/components/Enlace'
 import { notFound, redirect } from 'next/navigation'
 import { BotonDescarga } from '@/components/BotonDescarga'
+import { CamposRevision } from '@/components/CamposRevision'
 import { FormAccion } from '@/components/FormAccion'
 import { VisorArchivo } from '@/components/VisorArchivo'
-import { SelectorCatalogo, SelectorInstalacion } from '@/components/Selectores'
 import { resolverEnvio } from '@/app/(frontend)/portal/acciones'
 import { conversacionDeEnvio } from '@/datos/adjuntos'
-import { categoriasDeEmpresa, envioPorId, listarDocumentos } from '@/datos/consultas'
+import { envioPorId } from '@/datos/consultas'
 import type { Documento, Empresa } from '@/datos/tipos'
+import { bool, filas } from '@/lib/db'
 import { contexto, fmt, idDe } from '@/lib/payload'
 
 export const metadata = { title: 'Revisar envío' }
@@ -21,9 +22,10 @@ export default async function RevisarEnvio({ params }: { params: Promise<{ id: s
   const envio = await envioPorId(id, user)
   if (!envio) notFound()
   const empresaId = String(idDe(envio.empresa))
-  const [categorias, documentos, conversacion] = await Promise.all([
-    categoriasDeEmpresa(empresaId, { archivadas: false }),
-    listarDocumentos(user, 'AND empresa_id = $1 ORDER BY titulo', [Number(empresaId)], 500),
+  const [empresasFilas, documentosFilas, instalacionesFilas, conversacion] = await Promise.all([
+    filas<Record<string, unknown>>('SELECT id, razon_social, activa FROM empresas ORDER BY razon_social'),
+    filas<Record<string, unknown>>('SELECT id, titulo, empresa_id FROM documentos ORDER BY titulo'),
+    filas<Record<string, unknown>>('SELECT id, nombre, empresa_id, archivada FROM categorias ORDER BY nombre'),
     conversacionDeEnvio(envio.id),
   ])
   const empresa = envio.empresa as Empresa
@@ -55,27 +57,16 @@ export default async function RevisarEnvio({ params }: { params: Promise<{ id: s
       ) : (
         <FormAccion accion={resolverEnvio} className="card stack" style={{ gap: 16 }}>
           <input type="hidden" name="id" value={envio.id} />
-          <div className="field">
-            <label htmlFor="documentoDestino">Publicar en un documento existente</label>
-            <select className="input" id="documentoDestino" name="documentoDestino" defaultValue={relacionado && typeof relacionado === 'object' ? String(relacionado.id) : ''}>
-              <option value="">Crear un documento nuevo</option>
-              {documentos.map((d) => <option key={d.id} value={d.id}>{d.titulo}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="categoriaDestino">Instalación, si es nuevo</label>
-            <SelectorInstalacion id="categoriaDestino" name="categoriaDestino" empresaId={empresaId} instalaciones={categorias.map((c) => ({ id: String(c.id), nombre: c.nombre }))} />
-          </div>
-          <div className="row">
-            <div className="field" style={{ flex: '1 1 200px' }}><label htmlFor="tituloFinal">Nombre definitivo</label><SelectorCatalogo tipo="documento" etiqueta="Nombre definitivo" id="tituloFinal" name="tituloFinal" valor={envio.titulo} /></div>
-            <div className="field" style={{ flex: '1 1 160px' }}><label htmlFor="relacionFinal">Tipo de relación</label><SelectorCatalogo tipo="relacion" etiqueta="Tipo de relación" id="relacionFinal" name="relacionFinal" valor={envio.relacion ?? 'Renovación'} /></div>
-          </div>
-          <div className="row">
-            <div className="field" style={{ flex: '1 1 0' }}><label htmlFor="fechaEmision">Emisión</label><input className="input" id="fechaEmision" name="fechaEmision" type="date" /></div>
-            <div className="field" style={{ flex: '1 1 0' }}><label htmlFor="fechaCaducidad">Caducidad</label><input className="input" id="fechaCaducidad" name="fechaCaducidad" type="date" defaultValue={dia(envio.nuevaCaducidad)} /></div>
-            <div className="field" style={{ flex: '1 1 0' }}><label htmlFor="fechaAviso">Aviso</label><input className="input" id="fechaAviso" name="fechaAviso" type="date" /></div>
-          </div>
-          <div className="field"><label htmlFor="motivoRechazo">Motivo, si lo rechaza</label><textarea className="input" id="motivoRechazo" name="motivoRechazo" rows={2} /></div>
+          <CamposRevision
+            empresas={empresasFilas.filter((e) => e.activa == null || bool(e.activa)).map((e) => ({ id: String(e.id), nombre: String(e.razon_social) }))}
+            documentos={documentosFilas.map((d) => ({ id: String(d.id), titulo: String(d.titulo), empresaId: String(d.empresa_id) }))}
+            instalaciones={instalacionesFilas.filter((c) => !bool(c.archivada)).map((c) => ({ id: String(c.id), nombre: String(c.nombre), empresaId: String(c.empresa_id) }))}
+            empresaInicial={empresaId}
+            documentoInicial={relacionado && typeof relacionado === 'object' ? String(relacionado.id) : ''}
+            titulo={envio.titulo}
+            relacion={envio.relacion ?? 'Renovación'}
+            caducidad={dia(envio.nuevaCaducidad)}
+          />
           <div className="row">
             <button className="btn btn--primary" type="submit" name="decision" value="publicado">Publicar</button>
             <button className="btn btn--secondary" type="submit" name="decision" value="rechazado">Rechazar</button>

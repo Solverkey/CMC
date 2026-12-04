@@ -32,7 +32,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="container">
         <Link href="/" className="wordmark" aria-label="CMC, consultoría de calidad y medio ambiente">
-          <img src="/marca/cmc.png" alt="" width={408} height={112} />
+          <img src="/marca/cmc-logo.jpg" alt="" width={639} height={240} />
         </Link>
         <Navegacion etiqueta="Principal" className="nav nav--escritorio" />
         <MenuMovil>

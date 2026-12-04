@@ -49,7 +49,7 @@ export default async function PortalLayout({ children }: { children: React.React
       <aside className="portal__side">
         <Link href="/portal" className="wordmark" style={{ paddingInline: 8 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- el logotipo puede venir de S3 */}
-          {logoUrl ? <img src={logoUrl} alt={primera?.razonSocial ?? ''} style={{ maxHeight: 40, maxWidth: 160 }} /> : <img src="/marca/cmc.png" alt="" width={408} height={112} />}
+          {logoUrl ? <img src={logoUrl} alt={primera?.razonSocial ?? ''} style={{ maxHeight: 40, maxWidth: 160 }} /> : <img src="/marca/cmc-logo.jpg" alt="" width={639} height={240} />}
           {logoUrl && <span>Portal documental</span>}
         </Link>
         <MenuPortal>

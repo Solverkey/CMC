@@ -3,9 +3,9 @@ import { bool, filas, uno } from '@/lib/db'
 import { urlDe } from '@/lib/ficheros'
 
 export const AREAS = [
-  { value: 'calidad', label: 'Calidad', titulo: 'Calidad y excelencia', texto: 'Sistemas de gestión que ordenan su organización y le preparan para la certificación.' },
-  { value: 'medio-ambiente', label: 'Medio ambiente', titulo: 'Medio ambiente', texto: 'Integración ambiental de proyectos, desde el estudio de impacto hasta el seguimiento en explotación.' },
-  { value: 'gestion', label: 'Gestión y tramitación', titulo: 'Gestión y tramitación', texto: 'Permisos, licencias, ayudas y documentación al día ante las administraciones.' },
+  { value: 'medio-ambiente', label: 'Medio ambiente', titulo: 'Que el proyecto sea viable, y que lo siga siendo', texto: 'Preparamos el expediente ambiental de parques eólicos, plantas fotovoltaicas y líneas eléctricas, y damos continuidad al compromiso durante la obra y la explotación.' },
+  { value: 'calidad', label: 'Calidad', titulo: 'Sistemas que sirven para gestionar', texto: 'Implantamos sistemas dimensionados a la organización real. El certificado llega como consecuencia, no como objetivo único.' },
+  { value: 'gestion', label: 'Ingeniería', titulo: 'Del proyecto a la instalación en servicio', texto: 'Tramitamos líneas eléctricas, legalizamos instalaciones y asesoramos al titular en sus obligaciones de seguridad industrial.' },
 ] as const
 
 export type Area = (typeof AREAS)[number]['value']
@@ -28,24 +28,26 @@ export type DatosWeb = {
 
 export const WEB_POR_DEFECTO: DatosWeb = {
   portada: {
-    antetitulo: 'Logroño · Burgos · Desde 2000',
-    titulo: 'Calidad y medio ambiente, con rigor técnico',
-    subtitulo: 'Implantamos sistemas ISO 9001 e ISO 14001, realizamos estudios de impacto ambiental y de fauna y flora, y mantenemos al día la documentación regulatoria de su empresa.',
+    antetitulo: 'Logroño · Desde 2000',
+    titulo: 'Calidad, medio ambiente e ingeniería al servicio de sus proyectos',
+    subtitulo: 'Soluciones integrales de consultoría, ingeniería y asesoramiento técnico.',
     videos: [],
   },
   presentacion:
-    'CMC centra su actividad en dos áreas: la calidad y el medio ambiente.\n\nComenzamos en el año 2000 con la implantación de sistemas de gestión de la calidad según la norma ISO 9001 y de sistemas de gestión medioambiental según la norma ISO 14001. Desde entonces hemos incorporado estudios de impacto ambiental, seguimientos ambientales y la evaluación de la afección sobre la flora y la fauna de parques eólicos, líneas eléctricas y centrales fotovoltaicas, entre otras instalaciones.\n\nTambién elaboramos informes de sostenibilidad ambiental, tramitamos licencias ambientales, impartimos formación y gestionamos ayudas y subvenciones: cubrimos las necesidades reales de nuestros clientes.',
+    'CMC, Consultoría de Calidad y Medio Ambiente, nace en el año 2000 con el objetivo de ofrecer servicios especializados de consultoría y asesoramiento técnico a empresas, promotores y administraciones públicas.\n\nDesde nuestros inicios hemos desarrollado nuestra actividad en los sistemas de gestión de calidad y medio ambiente, ampliando progresivamente nuestros servicios hacia la ingeniería, la tramitación de infraestructuras energéticas y el asesoramiento en instalaciones industriales.\n\nNuestro equipo multidisciplinar permite abordar proyectos de forma integral, ofreciendo soluciones adaptadas a las necesidades de cada cliente. La experiencia, el conocimiento de la normativa y la coordinación entre áreas nos permiten ofrecer un servicio cercano, riguroso y eficiente.',
   profesionales: [
-    { titulo: 'Biología', texto: 'Licenciados en Biología con amplia experiencia en la integración ambiental de parques eólicos, líneas eléctricas, concentraciones parcelarias, canteras y depuradoras, y en estudios específicos del medio natural.' },
-    { titulo: 'Ingeniería y calidad', texto: 'Ingeniero técnico industrial con máster en Ingeniería y Tecnología del Medio Ambiente, formación en gestión de la calidad (AEC, AENOR), evaluador acreditado del modelo EFQM y auditor IRCA.' },
-    { titulo: 'Administración y colaboradores', texto: 'Personal administrativo y colaboradores externos que nos permiten ofrecer un servicio completo en calidad y medio ambiente.' },
+    { titulo: 'Licenciados en Biología · Medio ambiente', texto: 'Estudios de impacto ambiental, ejecución de programas de vigilancia ambiental y estudios específicos sobre flora y fauna. Integración ambiental de parques eólicos, líneas eléctricas, plantas solares fotovoltaicas, concentraciones parcelarias, canteras y depuradoras de aguas residuales.' },
+    { titulo: 'Ingeniero técnico industrial · Calidad y excelencia', texto: 'Máster en Ingeniería y Tecnología del Medio Ambiente por el Colegio Oficial de Ingenieros Industriales de La Rioja. Evaluador del modelo EFQM acreditado por el Club de Excelencia en Gestión y auditor jefe de sistemas de gestión de la calidad ISO 9001, registro IRCA A17024.' },
+    { titulo: 'Ingeniero técnico industrial · Ingeniería', texto: 'Tramitaciones y legalización de proyectos integrados en la seguridad industrial. Formación específica en energías renovables y experiencia en instalaciones fotovoltaicas, aerotermia y biomasa.' },
+    { titulo: 'Grado en Ingeniería Eléctrica · Asesoría en instalaciones', texto: 'Más de 20 años inspeccionando instalaciones reglamentarias en organismos de control y con experiencia en el Servicio de Industria del Gobierno de La Rioja, a cargo de las inscripciones y autorizaciones de baja y alta tensión y frío industrial.' },
+    { titulo: 'Personal administrativo · Gestión de expedientes', texto: 'Gestión y tramitación de líneas eléctricas, trabajando como proveedores contratistas para Iberdrola Distribución desde 2007.' },
   ],
   sedes: [
     { ciudad: 'Logroño', direccion: 'C/ General Vara de Rey, 48', codigoPostal: '26002 Logroño', telefono: '941 28 71 08' },
     { ciudad: 'Burgos', direccion: 'C/ Vitoria, 17', codigoPostal: '09004 Burgos', telefono: '669 47 94 49' },
   ],
   email: 'info@consultoracmc.es',
-  descripcion: 'Consultoría de calidad y medio ambiente en Logroño y Burgos: implantación ISO 9001 e ISO 14001, estudios de impacto ambiental, fauna y flora, licencias y gestión documental.',
+  descripcion: 'Consultora CMC Sistemas de Mejora, en Logroño: medio ambiente, calidad, ingeniería y asesoría técnica para empresas, promotores y administraciones.',
   legal: { titular: 'CMC · Consultoría de calidad y medio ambiente', domicilio: 'C/ General Vara de Rey, 48, 26002 Logroño (La Rioja)' },
   textosLegales: {},
   emailsConsultas: [],

@@ -66,8 +66,8 @@ export default async function Inicio() {
       <section className="section container stack" style={{ gap: 32 }}>
         <div className="stack" style={{ gap: 8, maxWidth: 680 }}>
           <p className="eyebrow">Qué hacemos</p>
-          <h2 className="titulo-seccion">Tres áreas, un mismo equipo</h2>
-          <p className="lead muted">Biólogos e ingenieros con más de veinte años de experiencia en calidad y en la integración ambiental de proyectos.</p>
+          <h2 className="titulo-seccion">Medio ambiente, calidad, ingeniería y asesoría</h2>
+          <p className="lead muted">Un equipo multidisciplinar, con más de 25 años de experiencia, que aborda el proyecto de forma integral.</p>
         </div>
         <div className="grid-auto">
           {AREAS.map((a) => (

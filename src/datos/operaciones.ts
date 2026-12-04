@@ -301,14 +301,21 @@ export async function resolverEnvio(
     fechaEmision?: string | null
     fechaCaducidad?: string | null
     fechaAviso?: string | null
+    empresaDestino?: number | null
   },
 ) {
   if (!esSuperAdmin(ctx.user)) throw new AppError('Solo CMC puede resolver un envío.', 403)
   const envio = await envioPorId(id)
   if (!envio) throw new AppError('Envío no encontrado.', 404)
   if (envio.estado !== 'pendiente') throw new AppError('Este envío ya está resuelto.')
-  const empresaId = Number(idDe(envio.empresa))
+  let empresaId = Number(idDe(envio.empresa))
   const momento = ahora()
+  if (data.empresaDestino && data.empresaDestino !== empresaId) {
+    const elegida = await empresaPorId(data.empresaDestino)
+    if (!elegida) throw new AppError('Elija la empresa a la que pertenece el envío.')
+    empresaId = elegida.id
+    await ejecutar('UPDATE envios SET empresa_id = $2, updated_at = $3 WHERE id = $1', [Number(id), empresaId, momento])
+  }
   if (data.estado === 'rechazado') {
     if (!data.motivoRechazo) throw new AppError('Indique el motivo del rechazo.')
     await ejecutar(`UPDATE envios SET estado='rechazado', motivo_rechazo=$2, resuelto_por_id=$3, resuelto_en=$4, updated_at=$4 WHERE id=$1`, [Number(id), data.motivoRechazo, ctx.user?.id ?? null, momento])

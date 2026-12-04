@@ -7,7 +7,7 @@ import { leerWeb, serviciosPublicados, telefonoHref } from '@/lib/web'
 
 export const metadata: Metadata = {
   title: 'Contacto',
-  description: 'Contacte con CMC en Logroño o en Burgos: teléfono, correo electrónico y formulario de consulta.',
+  description: 'Contacte con CMC en Logroño: C/ Vara de Rey 48, teléfono 941 28 71 08 y formulario de consulta.',
   alternates: { canonical: '/contacto' },
 }
 
@@ -18,8 +18,8 @@ export default async function Contacto({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <CabeceraPagina antetitulo="Contacto" titulo="Hablemos de su proyecto">
-        <p className="lead muted">Escríbanos o llámenos a cualquiera de nuestras dos sedes. Le responderemos en un plazo de dos días laborables.</p>
+      <CabeceraPagina antetitulo="Contacto" titulo="Hablemos de su próximo proyecto">
+        <p className="lead muted">Experiencia, compromiso y soluciones adaptadas a sus necesidades. Le responderemos en un plazo de dos días laborables.</p>
       </CabeceraPagina>
 
       <section className="section container reparto">

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 
 for (const [ruta, titulo] of [
-  ['/', 'Calidad y medio ambiente'],
-  ['/servicios', 'Calidad, medio ambiente y gestión'],
+  ['/', 'al servicio de sus proyectos'],
+  ['/servicios', 'ingeniería y asesoría'],
   ['/trabajos', 'Referencias'],
-  ['/quienes-somos', 'Más de veinte años'],
-  ['/contacto', 'Hablemos de su proyecto'],
+  ['/quienes-somos', 'Más de 25 años'],
+  ['/contacto', 'Hablemos de su próximo proyecto'],
   ['/aviso-legal', 'Aviso legal'],
   ['/privacidad', 'Política de privacidad'],
   ['/cookies', 'Política de cookies'],
