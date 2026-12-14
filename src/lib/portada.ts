@@ -1,16 +1,28 @@
+import { ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3'
 import fs from 'fs'
 import path from 'path'
 import postgres from 'postgres'
 import { urlPostgres } from '@/lib/baseDatos'
+import { configS3, s3Activo } from '@/lib/ficheros'
 
 const PUBLICOS = 'https://adfunvjmuqjkscarwvlu.supabase.co/storage/v1/object/public/portada/'
+const CUBO = 'portada'
 let cache: { en: number; urls: string[] } | null = null
 
-/** Vídeos del bucket público `portada`. Si la base no responde, la portada sigue con el resto. */
+const urlPublica = (nombre: string) => PUBLICOS + nombre.split('/').map(encodeURIComponent).join('/')
+
+/** Vídeos del bucket público `portada`. Si la base no responde, se listan por el almacenamiento. */
 export async function videosRemotos(): Promise<string[]> {
+  if (cache && Date.now() - cache.en < 30_000) return cache.urls
+  const porSql = await listarPorSql()
+  const urls = porSql.length ? porSql : await listarPorS3()
+  if (urls.length) cache = { en: Date.now(), urls }
+  return urls.length ? urls : cache?.urls ?? []
+}
+
+async function listarPorSql(): Promise<string[]> {
   const url = process.env.SUPABASE_DB_URL ? urlPostgres(process.env.SUPABASE_DB_URL) : ''
   if (!url.startsWith('postgres')) return []
-  if (cache && Date.now() - cache.en < 30_000) return cache.urls
   const opciones = {
     prepare: false,
     fetch_types: false,
@@ -29,14 +41,27 @@ export async function videosRemotos(): Promise<string[]> {
   }, 3000))
   try {
     const rows = await Promise.race([consulta, tope])
-    const urls = rows.map((r) => PUBLICOS + r.name.split('/').map(encodeURIComponent).join('/'))
-    cache = { en: Date.now(), urls }
-    return urls
+    return rows.map((r) => urlPublica(r.name))
   } catch {
     if (agotado) consulta.catch(() => undefined)
-    return cache?.urls ?? []
+    return []
   } finally {
     await sql.end({ timeout: 0 }).catch(() => undefined)
+  }
+}
+
+async function listarPorS3(): Promise<string[]> {
+  if (!s3Activo()) return []
+  try {
+    const cliente = new S3Client(configS3())
+    const salida = await cliente.send(new ListObjectsV2Command({ Bucket: CUBO }))
+    return (salida.Contents ?? [])
+      .map((objeto) => objeto.Key ?? '')
+      .filter((nombre) => /\.(mp4|webm)$/i.test(nombre))
+      .sort((a, b) => a.localeCompare(b, 'es'))
+      .map(urlPublica)
+  } catch {
+    return []
   }
 }
 

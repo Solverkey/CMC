@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Icon } from '@/components/Icon'
 import { StatusBadge } from '@/components/StatusBadge'
 import { BandaContacto, IconoArea } from '@/components/web/Bloques'
-import { CarruselPortada } from '@/components/web/CarruselPortada'
+import { PastillasPortada } from '@/components/web/PastillasPortada'
 import { videosRemotos, videosSueltos } from '@/lib/portada'
 import { AREAS, areaDe, clientesDe, leerWeb, serviciosPublicados, trabajosPublicados, type Area } from '@/lib/web'
 
@@ -48,7 +48,7 @@ export default async function Inicio() {
               <Link href="/servicios" className="btn btn--claro">Ver servicios</Link>
             </div>
           </div>
-          <CarruselPortada fuentes={videos}>
+          <PastillasPortada fuentes={videos}>
             {portada.imagen?.url ? (
               // eslint-disable-next-line @next/next/no-img-element -- la imagen puede venir de S3
               <img className="hero__foto" src={portada.imagen.url} alt={portada.imagen.alt} />
@@ -59,7 +59,7 @@ export default async function Inicio() {
                 <div style={{ flex: 0.8, height: '82%', background: 'var(--slate-soft)' }} />
               </div>
             )}
-          </CarruselPortada>
+          </PastillasPortada>
         </div>
       </section>
 
