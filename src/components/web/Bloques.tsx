@@ -27,7 +27,7 @@ export function CabeceraPagina({ antetitulo, titulo, children }: { antetitulo: s
       <div className="container stack" style={{ gap: 12, maxWidth: 1200 }}>
         <p className="eyebrow">{antetitulo}</p>
         <h1 className="display">{titulo}</h1>
-        {children ? <div className="stack" style={{ gap: 12, maxWidth: 720 }}>{children}</div> : null}
+        {children ? <div className="stack" style={{ gap: 12 }}>{children}</div> : null}
       </div>
     </section>
   )
@@ -48,7 +48,7 @@ export function BandaContacto({ web, titulo = 'Hablemos de su proyecto' }: { web
         <div className="stack reparto__ancho" style={{ gap: 12 }}>
           <p className="eyebrow" style={{ color: 'var(--olive)' }}>Contacto</p>
           <h2 className="titulo-seccion">{titulo}</h2>
-          <p className="lead">Cuéntenos qué necesita y le responderemos en un plazo de dos días laborables.</p>
+          <p className="lead">Contacte con nosotros y estudiaremos la solución que mejor se adapte a sus necesidades.</p>
         </div>
         <div className="stack reparto__estrecho" style={{ gap: 12 }}>
           <Link href="/contacto" className="btn btn--olive">

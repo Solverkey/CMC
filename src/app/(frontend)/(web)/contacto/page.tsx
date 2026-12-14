@@ -3,7 +3,8 @@ import { Icon } from '@/components/Icon'
 import { CabeceraPagina } from '@/components/web/Bloques'
 import { ContactoForm } from '@/components/web/ContactoForm'
 import { tokenFormulario } from '@/lib/consultas'
-import { leerWeb, serviciosPublicados, telefonoHref } from '@/lib/web'
+import { titulosDeLaOferta } from '@/lib/dossier'
+import { leerWeb, telefonoHref } from '@/lib/web'
 
 export const metadata: Metadata = {
   title: 'Contacto',
@@ -13,13 +14,13 @@ export const metadata: Metadata = {
 
 export default async function Contacto({ searchParams }: { searchParams: Promise<{ servicio?: string }> }) {
   const { servicio } = await searchParams
-  const [web, servicios] = await Promise.all([leerWeb(), serviciosPublicados()])
-  const titulos = servicios.map((s) => s.titulo)
+  const web = await leerWeb()
+  const titulos = titulosDeLaOferta()
 
   return (
     <>
       <CabeceraPagina antetitulo="Contacto" titulo="Hablemos de su próximo proyecto">
-        <p className="lead muted">Experiencia, compromiso y soluciones adaptadas a sus necesidades. Le responderemos en un plazo de dos días laborables.</p>
+        <p className="lead muted">Experiencia, compromiso y soluciones adaptadas a sus necesidades. En CMC ponemos a su disposición nuestro conocimiento en calidad, medio ambiente, ingeniería y seguridad industrial.</p>
       </CabeceraPagina>
 
       <section className="section container reparto">

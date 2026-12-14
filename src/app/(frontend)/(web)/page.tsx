@@ -2,11 +2,12 @@ import { urlServidor } from '@/lib/url'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Icon } from '@/components/Icon'
-import { StatusBadge } from '@/components/StatusBadge'
+import { VistaPortal } from '@/components/web/VistaPortal'
 import { BandaContacto, IconoArea } from '@/components/web/Bloques'
 import { PastillasPortada } from '@/components/web/PastillasPortada'
 import { videosRemotos, videosSueltos } from '@/lib/portada'
-import { AREAS, areaDe, clientesDe, leerWeb, serviciosPublicados, trabajosPublicados, type Area } from '@/lib/web'
+import { OFERTA } from '@/lib/dossier'
+import { clientesDe, leerWeb, trabajosPublicados, type Area } from '@/lib/web'
 
 export async function generateMetadata(): Promise<Metadata> {
   const web = await leerWeb()
@@ -14,8 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Inicio() {
-  const [web, servicios, trabajos] = await Promise.all([leerWeb(), serviciosPublicados(), trabajosPublicados()])
-  const destacados = (servicios.filter((s) => s.destacado).length ? servicios.filter((s) => s.destacado) : servicios).slice(0, 6)
+  const [web, trabajos] = await Promise.all([leerWeb(), trabajosPublicados()])
   const clientes = clientesDe(trabajos)
   const { portada } = web
   const videos = [...new Set([...(await videosRemotos()), ...portada.videos, ...videosSueltos()])]
@@ -30,7 +30,7 @@ export default async function Inicio() {
     foundingDate: '2000',
     address: web.sedes.map((s) => ({ '@type': 'PostalAddress', streetAddress: s.direccion, addressLocality: s.ciudad, postalCode: s.codigoPostal.split(' ')[0], addressCountry: 'ES' })),
     telephone: web.sedes.map((s) => `+34 ${s.telefono}`),
-    areaServed: ['La Rioja', 'Castilla y León'],
+    areaServed: ['La Rioja'],
   }
 
   return (
@@ -64,45 +64,22 @@ export default async function Inicio() {
       </section>
 
       <section className="section container stack" style={{ gap: 32 }}>
-        <div className="stack" style={{ gap: 8, maxWidth: 680 }}>
+        <div className="stack" style={{ gap: 8 }}>
           <p className="eyebrow">Qué hacemos</p>
           <h2 className="titulo-seccion">Medio ambiente, calidad, ingeniería y asesoría</h2>
-          <p className="lead muted">Un equipo multidisciplinar, con más de 25 años de experiencia, que aborda el proyecto de forma integral.</p>
+          <p className="lead muted">Un equipo multidisciplinar que aborda el proyecto de forma integral, con soluciones adaptadas a cada cliente.</p>
         </div>
         <div className="grid-auto">
-          {AREAS.map((a) => (
-            <Link key={a.value} href={`/servicios#${a.value}`} className="card card--enlace stack" style={{ gap: 12 }}>
-              <IconoArea area={a.value} />
+          {OFERTA.map((a) => (
+            <Link key={a.id} href={`/servicios#${a.id}`} className="card card--enlace stack" style={{ gap: 12 }}>
+              <span className="icono-area" aria-hidden="true"><Icon name={a.icono} size={22} /></span>
               <h3>{a.titulo}</h3>
               <p className="muted">{a.texto}</p>
-              <span className="mas">Ver servicios <Icon name="arrow" size={16} /></span>
+              <span className="mas">{a.label} <Icon name="arrow" size={16} /></span>
             </Link>
           ))}
         </div>
       </section>
-
-      {destacados.length ? (
-        <section style={{ background: 'var(--surface-sunken)' }}>
-          <div className="section container stack" style={{ gap: 32 }}>
-            <div className="seccion-cabeza">
-              <div className="stack" style={{ gap: 8 }}>
-                <p className="eyebrow">Servicios</p>
-                <h2 className="titulo-seccion">Lo que más nos piden</h2>
-              </div>
-              <Link href="/servicios" className="btn btn--secondary">Todos los servicios</Link>
-            </div>
-            <div className="grid-auto">
-              {destacados.map((s) => (
-                <Link key={s.id} href={`/servicios#${s.slug}`} className="card card--enlace stack" style={{ gap: 12 }}>
-                  <p className="eyebrow">{areaDe(s.area).label}</p>
-                  <h3>{s.titulo}</h3>
-                  <p className="muted">{s.resumen}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       <section style={{ background: 'var(--olive-soft)' }}>
         <div className="container section reparto reparto--centro">
@@ -118,12 +95,7 @@ export default async function Inicio() {
             </ul>
             <div><Link href="/portal" className="btn btn--primary">Entrar al portal</Link></div>
           </div>
-          <div aria-hidden="true" className="card stack vista-portal reparto__estrecho" style={{ gap: 12, boxShadow: 'var(--shadow-card)' }}>
-            <div className="vista-portal__fila"><strong>Alta tensión · Centro 1</strong><StatusBadge estado="verde" /></div>
-            <div className="vista-portal__fila"><strong>Baja tensión · Nave 2</strong><StatusBadge estado="amarillo" /></div>
-            <div className="vista-portal__fila"><strong>Baja tensión · Oficina</strong><StatusBadge estado="naranja" /></div>
-            <div className="vista-portal__fila"><strong>Alta tensión · Nave 4</strong><StatusBadge estado="rojo" /></div>
-          </div>
+          <VistaPortal />
         </div>
       </section>
 

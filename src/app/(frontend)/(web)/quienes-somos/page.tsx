@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { BandaContacto, CabeceraPagina, Parrafos } from '@/components/web/Bloques'
+import { CifrasArbol } from '@/components/web/CifrasArbol'
 import { leerWeb } from '@/lib/web'
 
 const PASOS = [
@@ -26,18 +27,15 @@ export default async function QuienesSomos() {
           <h2 className="titulo-seccion">Presentación</h2>
           <Parrafos texto={web.presentacion} className="lead" />
         </div>
-        <dl className="cifras reparto__estrecho">
-          <div><dt>Desde</dt><dd>2000</dd></div>
-          <div><dt>Sedes</dt><dd>{web.sedes.length}</dd></div>
-          <div><dt>Áreas</dt><dd>4</dd></div>
-        </dl>
+        <CifrasArbol />
       </section>
 
       <section style={{ background: 'var(--surface-sunken)' }}>
         <div className="section container stack" style={{ gap: 32 }}>
-          <div className="stack" style={{ gap: 8, maxWidth: 680 }}>
+          <div className="stack" style={{ gap: 8 }}>
             <p className="eyebrow">Equipo</p>
             <h2 className="titulo-seccion">El equipo con el que va a trabajar</h2>
+            <p className="muted">Contamos con profesionales especializados en consultoría, medio ambiente, ingeniería y gestión administrativa. La combinación de perfiles facilita la coordinación técnica y el seguimiento de cada proyecto.</p>
           </div>
           <div className="grid-auto">
             {web.profesionales.map((p) => (
@@ -51,7 +49,7 @@ export default async function QuienesSomos() {
       </section>
 
       <section className="section container stack" style={{ gap: 32 }}>
-        <div className="stack" style={{ gap: 8, maxWidth: 680 }}>
+        <div className="stack" style={{ gap: 8 }}>
           <p className="eyebrow">Cómo trabajamos</p>
           <h2 className="titulo-seccion">Un interlocutor, un expediente cerrado</h2>
         </div>

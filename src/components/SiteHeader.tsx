@@ -32,7 +32,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="container">
         <Link href="/" className="wordmark" aria-label="CMC, consultoría de calidad y medio ambiente">
-          <img src="/marca/cmc-logo-blanco.png" alt="" width={408} height={112} />
+          <img src="/marca/cmc-logo-color.png" alt="" width={639} height={213} />
         </Link>
         <Navegacion etiqueta="Principal" className="nav nav--escritorio" />
         <MenuMovil>
@@ -48,7 +48,7 @@ export function SiteFooter({ web }: { web: DatosWeb }) {
     <footer className="site-footer">
       <div className="container site-footer__grid">
         <div className="stack" style={{ gap: 8 }}>
-          <img className="site-footer__marca" src="/marca/cmc-logo-blanco.png" alt="CMC, consultoría de calidad y medio ambiente" width={408} height={112} />
+          <img className="site-footer__marca" src="/marca/cmc-logo-color.png" alt="CMC, consultoría de calidad y medio ambiente" width={639} height={213} />
           <span>Desde 2000</span>
           <a href={`mailto:${web.email}`}>{web.email}</a>
         </div>

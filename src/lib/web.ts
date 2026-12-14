@@ -37,18 +37,17 @@ export const WEB_POR_DEFECTO: DatosWeb = {
     'CMC, Consultoría de Calidad y Medio Ambiente, nace en el año 2000 con el objetivo de ofrecer servicios especializados de consultoría y asesoramiento técnico a empresas, promotores y administraciones públicas.\n\nDesde nuestros inicios hemos desarrollado nuestra actividad en los sistemas de gestión de calidad y medio ambiente, ampliando progresivamente nuestros servicios hacia la ingeniería, la tramitación de infraestructuras energéticas y el asesoramiento en instalaciones industriales.\n\nNuestro equipo multidisciplinar permite abordar proyectos de forma integral, ofreciendo soluciones adaptadas a las necesidades de cada cliente. La experiencia, el conocimiento de la normativa y la coordinación entre áreas nos permiten ofrecer un servicio cercano, riguroso y eficiente.',
   profesionales: [
     { titulo: 'Licenciados en Biología · Medio ambiente', texto: 'Estudios de impacto ambiental, ejecución de programas de vigilancia ambiental y estudios específicos sobre flora y fauna. Integración ambiental de parques eólicos, líneas eléctricas, plantas solares fotovoltaicas, concentraciones parcelarias, canteras y depuradoras de aguas residuales.' },
-    { titulo: 'Ingeniero técnico industrial · Calidad y excelencia', texto: 'Máster en Ingeniería y Tecnología del Medio Ambiente por el Colegio Oficial de Ingenieros Industriales de La Rioja. Evaluador del modelo EFQM acreditado por el Club de Excelencia en Gestión y auditor jefe de sistemas de gestión de la calidad ISO 9001, registro IRCA A17024.' },
-    { titulo: 'Ingeniero técnico industrial · Ingeniería', texto: 'Tramitaciones y legalización de proyectos integrados en la seguridad industrial. Formación específica en energías renovables y experiencia en instalaciones fotovoltaicas, aerotermia y biomasa.' },
-    { titulo: 'Grado en Ingeniería Eléctrica · Asesoría en instalaciones', texto: 'Más de 20 años inspeccionando instalaciones reglamentarias en organismos de control y con experiencia en el Servicio de Industria del Gobierno de La Rioja, a cargo de las inscripciones y autorizaciones de baja y alta tensión y frío industrial.' },
+    { titulo: 'Ingeniero técnico industrial · Calidad y excelencia', texto: 'Máster en Ingeniería y Tecnología del Medio Ambiente por el Colegio Oficial de Ingenieros Industriales de La Rioja. Formación en modelo EFQM y evaluador del modelo EFQM de nivel acreditado por el Club de Excelencia en Gestión, perteneciente al Club de Evaluadores EFQM de La Rioja. Auditor jefe de sistemas de gestión de la calidad ISO 9001, registro IRCA A17024.' },
+    { titulo: 'Ingeniero técnico industrial · Ingeniería', texto: 'Tramitaciones y legalización de proyectos integrados en la seguridad industrial. Formación específica en energías renovables, experiencia en proyectos de instalaciones fotovoltaicas, aerotermia y biomasa.' },
+    { titulo: 'Grado en Ingeniería Eléctrica · Asesoría en instalaciones', texto: 'Más de 20 años inspeccionando instalaciones reglamentarias en organismos de control y con experiencia laboral en el Servicio de Industria del Gobierno de La Rioja, a cargo de las inscripciones y autorizaciones de baja y alta tensión y frío industrial. Conoce el proceso desde los tres lados: quién tramita, quién inspecciona y quién resuelve.' },
     { titulo: 'Personal administrativo · Gestión de expedientes', texto: 'Gestión y tramitación de líneas eléctricas, trabajando como proveedores contratistas para Iberdrola Distribución desde 2007.' },
   ],
   sedes: [
-    { ciudad: 'Logroño', direccion: 'C/ General Vara de Rey, 48', codigoPostal: '26002 Logroño', telefono: '941 28 71 08' },
-    { ciudad: 'Burgos', direccion: 'C/ Vitoria, 17', codigoPostal: '09004 Burgos', telefono: '669 47 94 49' },
+    { ciudad: 'Logroño', direccion: 'C/ Vara de Rey, 48, Entreplanta Dcha.', codigoPostal: '26002 Logroño', telefono: '941 28 71 08' },
   ],
   email: 'info@consultoracmc.es',
   descripcion: 'Consultora CMC Sistemas de Mejora, en Logroño: medio ambiente, calidad, ingeniería y asesoría técnica para empresas, promotores y administraciones.',
-  legal: { titular: 'CMC · Consultoría de calidad y medio ambiente', domicilio: 'C/ General Vara de Rey, 48, 26002 Logroño (La Rioja)' },
+  legal: { titular: 'Consultora CMC Sistemas de Mejora', domicilio: 'C/ Vara de Rey, 48, Entreplanta Dcha., 26002 Logroño (La Rioja)' },
   textosLegales: {},
   emailsConsultas: [],
 }

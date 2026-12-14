@@ -12,7 +12,7 @@ export function ContactoForm({ token, servicios, servicioInicial, titular }: Pro
     return (
       <div className="card stack reparto__ancho" role="status" style={{ gap: 12 }}>
         <h2 style={{ fontSize: 26, lineHeight: '32px' }}>Gracias, hemos recibido su consulta</h2>
-        <p className="muted">Le responderemos en un plazo de dos días laborables en el correo que nos ha indicado.</p>
+        <p className="muted">Estudiaremos la solución que mejor se adapte a sus necesidades y le escribiremos al correo que nos ha indicado.</p>
       </div>
     )
   }
