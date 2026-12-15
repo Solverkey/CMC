@@ -16,26 +16,6 @@ function reparto(fuentes: string[]): string[][] {
 
 const enCurso = new WeakMap<HTMLVideoElement, { url: string; promesa: Promise<void> }>()
 
-/** Safari no hace caso al atributo muted de React: sin la propiedad, bloquea el arranque y se ve un fotograma quieto. */
-function silenciar(video: HTMLVideoElement) {
-  video.muted = true
-  video.defaultMuted = true
-  video.playsInline = true
-}
-
-function arrancar(video: HTMLVideoElement) {
-  silenciar(video)
-  return video.play().catch((error: unknown) => {
-    const otra = () => {
-      silenciar(video)
-      video.play().catch(() => {})
-    }
-    video.addEventListener('canplay', otra, { once: true })
-    document.addEventListener('pointerdown', otra, { once: true })
-    throw error
-  })
-}
-
 /** Deja el siguiente vídeo parado en un fotograma ya pintado, detrás del que se está viendo. */
 function presentar(video: HTMLVideoElement, url: string) {
   if (video.dataset.listo === url && video.readyState >= 2 && video.currentTime > 0) return Promise.resolve()
@@ -51,7 +31,7 @@ function presentar(video: HTMLVideoElement, url: string) {
       resolve()
     }
     const mostrarCuadro = () => {
-      arrancar(video).then(() => {
+      video.play().then(() => {
         const conMarco = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => void }
         let pintado = false
         const acabar = () => {
@@ -80,8 +60,6 @@ function presentar(video: HTMLVideoElement, url: string) {
         fin()
       }
     }
-    // Con preload none el navegador no pide el archivo y loadeddata no llega nunca: el de delante se queda parado.
-    video.preload = 'auto'
     if (video.getAttribute('src') === url && video.readyState >= 2) {
       alDato()
       return
@@ -89,8 +67,7 @@ function presentar(video: HTMLVideoElement, url: string) {
     video.dataset.listo = ''
     video.addEventListener('loadeddata', alDato, { once: true })
     video.addEventListener('error', () => fin(), { once: true })
-    if (video.getAttribute('src') !== url) video.src = url
-    else video.load()
+    video.src = url
   })
   enCurso.set(video, { url, promesa })
   return promesa
@@ -130,17 +107,9 @@ function Pastilla({ fuentes, estilo, fondo }: { fuentes: string[]; estilo: CSSPr
     cambiando.current = false
     ponerFrente(0)
     video.loop = fuentes.length < 2
-    video.preload = 'auto'
-    video.setAttribute('fetchpriority', 'high')
-    espera?.setAttribute('fetchpriority', 'low')
-    silenciar(video)
-    if (espera) silenciar(espera)
     video.src = fuentes[0]
-    const prepararSiguiente = () => {
-      if (espera && fuentes.length > 1) presentar(espera, fuentes[1])
-    }
-    video.addEventListener('playing', prepararSiguiente, { once: true })
-    arrancar(video).catch(prepararSiguiente)
+    video.play().catch(() => {})
+    if (espera && fuentes.length > 1) presentar(espera, fuentes[1])
   }, [fuentes])
 
   const cortar = (origen: HTMLVideoElement) => {
@@ -149,16 +118,11 @@ function Pastilla({ fuentes, estilo, fondo }: { fuentes: string[]; estilo: CSSPr
     const entrante = refs[frenteRef.current === 0 ? 1 : 0].current
     if (!entrante || origen !== saliente) return
     if (entrante.dataset.listo !== entrante.getAttribute('src')) {
-      const url = entrante.getAttribute('src') || clip(indiceRef.current + 1)
-      origen.loop = true
-      if (origen.paused) {
-        origen.currentTime = 0
-        arrancar(origen)
-      }
+      const url = entrante.getAttribute('src') || ''
+      if (Number.isFinite(origen.duration) && origen.duration - origen.currentTime < 0.08) origen.pause()
       if (url) presentar(entrante, url).then(() => cortar(origen))
       return
     }
-    origen.loop = fuentesRef.current.length < 2
     cambiando.current = true
     const mostrar = () => {
       indiceRef.current += 1
@@ -166,7 +130,7 @@ function Pastilla({ fuentes, estilo, fondo }: { fuentes: string[]; estilo: CSSPr
       const siguiente = clip(indiceRef.current + 1)
       presentar(saliente, siguiente).finally(() => { cambiando.current = false })
     }
-    arrancar(entrante).then(() => {
+    entrante.play().then(() => {
       const conMarco = entrante as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => void }
       if (conMarco.requestVideoFrameCallback) conMarco.requestVideoFrameCallback(() => mostrar())
       else mostrar()
@@ -190,7 +154,8 @@ function Pastilla({ fuentes, estilo, fondo }: { fuentes: string[]; estilo: CSSPr
           data-frente={frente === n ? '1' : '0'}
           muted
           playsInline
-          preload={n === 0 ? 'auto' : 'none'}
+          preload="auto"
+          crossOrigin="anonymous"
           onTimeUpdate={alTiempo}
           onEnded={(evento) => cortar(evento.currentTarget)}
         />
