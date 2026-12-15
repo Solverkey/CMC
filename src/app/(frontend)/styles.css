@@ -235,8 +235,8 @@ html { scroll-behavior: smooth; }
 .hero__acciones { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .hero__art, .hero__foto, .hero__video { width: 100%; max-width: 100%; min-width: 0; }
 .hero__art { display: flex; gap: var(--space-4); align-items: flex-end; height: 320px; }
-.hero__art > div { position: relative; overflow: hidden; border-radius: var(--radius-lg); min-width: 0; transform: translateZ(0); -webkit-mask-image: -webkit-radial-gradient(white, black); }
-.hero__art video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; transform: translateZ(0); }
+.hero__art > div { position: relative; overflow: hidden; border-radius: var(--radius-lg); min-width: 0; }
+.hero__art video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .hero__art video[data-frente='1'] { z-index: 2; }
 .hero__foto, .hero__video { height: 320px; object-fit: cover; border-radius: var(--radius-lg); background: var(--slate); }
 .reparto { display: flex; flex-wrap: wrap; align-items: flex-start; gap: clamp(24px, 4vw, 48px); }
