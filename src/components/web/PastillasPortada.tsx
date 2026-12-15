@@ -108,6 +108,8 @@ function Pastilla({ fuentes, estilo, fondo }: { fuentes: string[]; estilo: CSSPr
     ponerFrente(0)
     video.loop = fuentes.length < 2
     video.preload = 'auto'
+    video.setAttribute('fetchpriority', 'high')
+    espera?.setAttribute('fetchpriority', 'low')
     video.src = fuentes[0]
     const prepararSiguiente = () => {
       if (espera && fuentes.length > 1) presentar(espera, fuentes[1])
@@ -159,7 +161,6 @@ function Pastilla({ fuentes, estilo, fondo }: { fuentes: string[]; estilo: CSSPr
           muted
           playsInline
           preload={n === 0 ? 'auto' : 'none'}
-          fetchPriority={n === 0 ? 'high' : 'low'}
           onTimeUpdate={alTiempo}
           onEnded={(evento) => cortar(evento.currentTarget)}
         />
