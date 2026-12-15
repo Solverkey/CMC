@@ -37,30 +37,32 @@ export default async function QuienesSomos() {
             <h2 className="titulo-seccion">El equipo con el que va a trabajar</h2>
             <p className="muted">Contamos con profesionales especializados en consultoría, medio ambiente, ingeniería y gestión administrativa. La combinación de perfiles facilita la coordinación técnica y el seguimiento de cada proyecto.</p>
           </div>
-          <div className="grid-auto">
+          <ul className="perfiles">
             {web.profesionales.map((p) => (
-              <article key={p.titulo} className="card stack" style={{ gap: 12 }}>
+              <li key={p.titulo}>
                 <h3>{p.titulo}</h3>
                 <p className="muted">{p.texto}</p>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      <section className="section container stack" style={{ gap: 32 }}>
-        <div className="stack" style={{ gap: 8 }}>
-          <p className="eyebrow">Cómo trabajamos</p>
-          <h2 className="titulo-seccion">Un interlocutor, un expediente cerrado</h2>
-        </div>
-        <div className="grid-auto">
-          {PASOS.map(([n, titulo, texto]) => (
-            <article key={n} className="card stack" style={{ gap: 8 }}>
-              <p className="eyebrow">{n}</p>
-              <h3>{titulo}</h3>
-              <p className="muted">{texto}</p>
-            </article>
-          ))}
+      <section style={{ background: 'var(--surface-raised)' }}>
+        <div className="section container stack" style={{ gap: 32 }}>
+          <div className="stack" style={{ gap: 8 }}>
+            <p className="eyebrow">Cómo trabajamos</p>
+            <h2 className="titulo-seccion">Un interlocutor, un expediente cerrado</h2>
+          </div>
+          <ol className="tramo">
+            {PASOS.map(([n, titulo, texto]) => (
+              <li key={n}>
+                <span className="tramo__n" aria-hidden="true">{n}</span>
+                <h3>{titulo}</h3>
+                <p className="muted">{texto}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

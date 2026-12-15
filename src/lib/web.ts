@@ -165,3 +165,12 @@ async function trabajosGuardados(limite: number) {
 export const clientesDe = (trabajos: Trabajo[]) => [...new Set(trabajos.map((t) => t.cliente?.trim()).filter((c): c is string => Boolean(c)))]
 
 export const telefonoHref = (t: string) => `tel:+34${t.replace(/\D/g, '')}`
+/** La entreplanta no es una coordenada: el pin va a la calle y el número. */
+const consultaMapa = (direccion: string, codigoPostal: string) =>
+  `${direccion.split(',').slice(0, 2).join(',').trim()}, ${codigoPostal}`
+
+export const mapaHref = (direccion: string, codigoPostal: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consultaMapa(direccion, codigoPostal))}`
+
+export const mapaIncrustado = (direccion: string, codigoPostal: string) =>
+  `https://maps.google.com/maps?q=${encodeURIComponent(consultaMapa(direccion, codigoPostal))}&hl=es&z=17&output=embed`

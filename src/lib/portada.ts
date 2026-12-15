@@ -9,7 +9,8 @@ const PUBLICOS = 'https://adfunvjmuqjkscarwvlu.supabase.co/storage/v1/object/pub
 const CUBO = 'portada'
 let cache: { en: number; urls: string[] } | null = null
 
-const urlPublica = (nombre: string) => PUBLICOS + nombre.split('/').map(encodeURIComponent).join('/')
+/** `v` cambia cuando se sustituye el archivo: si no, el navegador sigue sirviendo el mp4 grande. */
+const urlPublica = (nombre: string) => `${PUBLICOS}${nombre.split('/').map(encodeURIComponent).join('/')}?v=2`
 
 /** Vídeos del bucket público `portada`. Si la base no responde, se listan por el almacenamiento. */
 export async function videosRemotos(): Promise<string[]> {

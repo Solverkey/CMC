@@ -107,9 +107,13 @@ function Pastilla({ fuentes, estilo, fondo }: { fuentes: string[]; estilo: CSSPr
     cambiando.current = false
     ponerFrente(0)
     video.loop = fuentes.length < 2
+    video.preload = 'auto'
     video.src = fuentes[0]
-    video.play().catch(() => {})
-    if (espera && fuentes.length > 1) presentar(espera, fuentes[1])
+    const prepararSiguiente = () => {
+      if (espera && fuentes.length > 1) presentar(espera, fuentes[1])
+    }
+    video.addEventListener('playing', prepararSiguiente, { once: true })
+    video.play().catch(prepararSiguiente)
   }, [fuentes])
 
   const cortar = (origen: HTMLVideoElement) => {
@@ -154,8 +158,8 @@ function Pastilla({ fuentes, estilo, fondo }: { fuentes: string[]; estilo: CSSPr
           data-frente={frente === n ? '1' : '0'}
           muted
           playsInline
-          preload="auto"
-          crossOrigin="anonymous"
+          preload={n === 0 ? 'auto' : 'none'}
+          fetchPriority={n === 0 ? 'high' : 'low'}
           onTimeUpdate={alTiempo}
           onEnded={(evento) => cortar(evento.currentTarget)}
         />

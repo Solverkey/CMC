@@ -3,11 +3,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Icon } from '@/components/Icon'
 import { VistaPortal } from '@/components/web/VistaPortal'
-import { BandaContacto, IconoArea } from '@/components/web/Bloques'
+import { BandaContacto } from '@/components/web/Bloques'
 import { PastillasPortada } from '@/components/web/PastillasPortada'
 import { videosRemotos, videosSueltos } from '@/lib/portada'
 import { OFERTA } from '@/lib/dossier'
-import { clientesDe, leerWeb, trabajosPublicados, type Area } from '@/lib/web'
+import { clientesDe, leerWeb, trabajosPublicados } from '@/lib/web'
 
 export async function generateMetadata(): Promise<Metadata> {
   const web = await leerWeb()
@@ -108,15 +108,16 @@ export default async function Inicio() {
             </div>
             <Link href="/trabajos" className="btn btn--secondary">Ver todos los trabajos</Link>
           </div>
-          <div className="grid-auto">
+          <ol className="referencias referencias--breve">
             {trabajos.slice(0, 3).map((t) => (
-              <article key={t.id} className="card stack" style={{ gap: 12 }}>
-                <IconoArea area={t.area as Area} />
-                <h3 style={{ fontSize: 19, lineHeight: '26px' }}>{t.titulo}</h3>
-                {t.cliente || t.lugar ? <p className="small muted">{[t.lugar, t.cliente].filter(Boolean).join(' · ')}</p> : null}
-              </article>
+              <li key={t.id}>
+                <p className="referencias__lado">
+                  <span className="referencias__quien">{[t.lugar, t.cliente].filter(Boolean).join(' · ')}</span>
+                </p>
+                <h3>{t.titulo}</h3>
+              </li>
             ))}
-          </div>
+          </ol>
           {clientes.length ? (
             <div className="stack" style={{ gap: 12 }}>
               <p className="eyebrow">Han confiado en nosotros</p>

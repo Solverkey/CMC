@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { BandaContacto, CabeceraPagina, IconoArea } from '@/components/web/Bloques'
-import { AREAS, areaDe, clientesDe, leerWeb, trabajosPublicados, type Area } from '@/lib/web'
+import { BandaContacto, CabeceraPagina } from '@/components/web/Bloques'
+import { AREAS, clientesDe, leerWeb, trabajosPublicados, type Area } from '@/lib/web'
 
 export const metadata: Metadata = {
   title: 'Trabajos realizados',
@@ -23,43 +23,59 @@ export default async function TrabajosPage({ searchParams }: { searchParams: Pro
         <p className="lead muted">Una selección de los trabajos que hemos realizado para administraciones públicas, promotores de energías renovables y compañías eléctricas.</p>
       </CabeceraPagina>
 
-      <section className="section container stack" style={{ gap: 32 }}>
-        {areas.length > 1 ? (
+      {areas.length > 1 ? (
+        <div className="container" style={{ paddingTop: 32 }}>
           <nav aria-label="Filtrar por área" className="row segmentado" style={{ alignSelf: 'flex-start' }}>
-            <Link href="/trabajos" className="btn btn--sm" aria-current={!filtro}>Todos</Link>
+            <Link href="/trabajos" className="btn btn--sm" aria-current={!filtro ? 'true' : undefined}>Todos</Link>
             {areas.map((a) => (
-              <Link key={a.value} href={`/trabajos?area=${a.value}`} className="btn btn--sm" aria-current={filtro === a.value}>{a.label}</Link>
+              <Link key={a.value} href={`/trabajos?area=${a.value}`} className="btn btn--sm" aria-current={filtro === a.value ? 'true' : undefined}>{a.label}</Link>
             ))}
           </nav>
-        ) : null}
+        </div>
+      ) : null}
 
-        {trabajos.length ? (
-          <ol className="trabajos">
-            {trabajos.map((t) => (
-              <li key={t.id} className="card row" style={{ alignItems: 'flex-start', gap: 20, flexWrap: 'nowrap' }}>
-                <IconoArea area={t.area as Area} />
-                <div className="stack" style={{ gap: 6, minWidth: 0 }}>
-                  <p className="eyebrow">{areaDe(t.area).label}{t.anio ? ` · ${t.anio}` : ''}</p>
-                  <h2 style={{ fontSize: 20, lineHeight: '28px' }}>{t.titulo}</h2>
-                  {t.descripcion ? <p className="muted">{t.descripcion}</p> : null}
-                  {t.cliente || t.lugar ? <p className="small"><b>{[t.cliente, t.lugar].filter(Boolean).join(' · ')}</b></p> : null}
-                </div>
-              </li>
-            ))}
-          </ol>
-        ) : (
+      {trabajos.length ? areas.filter((a) => !filtro || filtro === a.value).map((a) => {
+        const lista = trabajos.filter((t) => t.area === a.value)
+        if (!lista.length) return null
+        const pauta = a.value === 'gestion'
+        return (
+          <section key={a.value} className={pauta ? 'oferta oferta--ingenieria' : 'oferta oferta--medio'}>
+            <div className="section container stack" style={{ gap: 20 }}>
+              <h2 className="titulo-seccion">{a.label}</h2>
+              <ol className={pauta ? 'referencias referencias--pauta' : 'referencias'}>
+                {lista.map((t) => {
+                  const quien = [t.lugar, t.cliente].filter(Boolean).join(' · ')
+                  return (
+                    <li key={t.id}>
+                      <p className="referencias__lado">
+                        {t.anio ? <span className="eyebrow">{t.anio}</span> : null}
+                        {quien ? <span className="referencias__quien">{quien}</span> : null}
+                      </p>
+                      <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+                        <h3>{t.titulo}</h3>
+                        {t.descripcion ? <p className="muted">{t.descripcion}</p> : null}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          </section>
+        )
+      }) : (
+        <section className="section container">
           <p className="muted">Todavía no hay trabajos publicados en esta área.</p>
-        )}
+        </section>
+      )}
 
-        {clientes.length ? (
-          <div className="stack" style={{ gap: 12 }}>
-            <h2 className="titulo-seccion" style={{ fontSize: 28 }}>Han confiado en nosotros</h2>
-            <ul className="clientes">
-              {clientes.map((c) => <li key={c}>{c}</li>)}
-            </ul>
-          </div>
-        ) : null}
-      </section>
+      {clientes.length ? (
+        <section className="section container stack" style={{ gap: 12 }}>
+          <h2 className="titulo-seccion" style={{ fontSize: 28 }}>Han confiado en nosotros</h2>
+          <ul className="clientes">
+            {clientes.map((c) => <li key={c}>{c}</li>)}
+          </ul>
+        </section>
+      ) : null}
 
       <BandaContacto web={web} />
     </>

@@ -10,33 +10,53 @@ export const metadata: Metadata = {
   alternates: { canonical: '/servicios' },
 }
 
-const Lista = ({ piezas }: { piezas: Pieza[] }) => (
-  <div className="grid-auto">
-    {piezas.map((s) => (
-      <article key={s.titulo} className="card stack" style={{ gap: 8 }}>
-        <h3>{s.titulo}</h3>
-        {s.texto ? <p className="muted">{s.texto}</p> : null}
-      </article>
-    ))}
+const numero = (i: number) => String(i + 1).padStart(2, '0')
+
+const Cabeza = ({ g }: { g: AreaDossier }) => (
+  <div className="area-cabeza">
+    <span className="icono-area" aria-hidden="true"><Icon name={g.icono} size={22} /></span>
+    <div className="stack" style={{ gap: 4 }}>
+      <p className="eyebrow">{g.label}</p>
+      <h2 className="titulo-seccion">{g.titulo}</h2>
+      <p className="muted">{g.texto}</p>
+    </div>
   </div>
 )
 
-const Notas = ({ notas }: { notas?: string[] }) =>
-  notas?.length ? (
-    <div className="stack" style={{ gap: 8 }}>
-      {notas.map((n) => <p key={n} className="muted">{n}</p>)}
-    </div>
-  ) : null
+const Catalogo = ({ piezas }: { piezas: Pieza[] }) => (
+  <ol className="catalogo">
+    {piezas.map((s, i) => (
+      <li key={s.titulo}>
+        <span className="catalogo__n" aria-hidden="true">{numero(i)}</span>
+        <div className="stack" style={{ gap: 4 }}>
+          <h3>{s.titulo}</h3>
+          {s.texto ? <p className="muted">{s.texto}</p> : null}
+        </div>
+      </li>
+    ))}
+  </ol>
+)
 
-const Bloque = ({ titulo, texto, servicios, pasos, notas }: NonNullable<AreaDossier['bloques']>[number]) => (
-  <div className="stack" style={{ gap: 20 }}>
-    <div className="stack" style={{ gap: 4 }}>
-      <h3>{titulo}</h3>
-      <p className="muted">{texto}</p>
-    </div>
-    {pasos?.length ? <Lista piezas={pasos} /> : null}
-    {servicios?.length ? <Lista piezas={servicios} /> : null}
-    <Notas notas={notas} />
+const Tramo = ({ piezas }: { piezas: Pieza[] }) => (
+  <ol className="tramo">
+    {piezas.map((s, i) => (
+      <li key={s.titulo}>
+        <span className="tramo__n" aria-hidden="true">{i + 1}</span>
+        <h3>{s.titulo}</h3>
+        {s.texto ? <p className="muted">{s.texto}</p> : null}
+      </li>
+    ))}
+  </ol>
+)
+
+const Expediente = ({ piezas }: { piezas: Pieza[] }) => (
+  <div className="expediente">
+    {piezas.map((s) => (
+      <div key={s.titulo} className="expediente__fila">
+        <h3>{s.titulo}</h3>
+        {s.texto ? <p className="muted">{s.texto}</p> : null}
+      </div>
+    ))}
   </div>
 )
 
@@ -54,40 +74,89 @@ export default async function ServiciosPage() {
         </nav>
       </CabeceraPagina>
 
-      {OFERTA.map((g, i) => (
-        <section key={g.id} id={g.id} className="ancla" style={i % 2 ? { background: 'var(--surface-sunken)' } : undefined}>
-          <div className="section container stack" style={{ gap: 32 }}>
-            <div className="area-cabeza">
-              <span className="icono-area" aria-hidden="true"><Icon name={g.icono} size={22} /></span>
-              <div className="stack" style={{ gap: 4 }}>
-                <p className="eyebrow">{g.label}</p>
-                <h2 className="titulo-seccion">{g.titulo}</h2>
-                <p className="muted">{g.texto}</p>
-              </div>
-            </div>
-            {g.servicios?.length ? <Lista piezas={g.servicios} /> : null}
-            {g.pasos?.length ? <Lista piezas={g.pasos} /> : null}
-            {g.bloques?.map((b) => <Bloque key={b.titulo} {...b} />)}
-            <Notas notas={g.notas} />
-            {g.cierre ? <p><strong>{g.cierre}</strong></p> : null}
-            {g.personas?.length ? (
-              <div className="stack" style={{ gap: 12 }}>
-                <h3>Un servicio para cada titular</h3>
-                <Lista piezas={g.personas} />
-              </div>
-            ) : null}
-            {g.instalaciones?.length ? (
-              <div className="stack" style={{ gap: 12 }}>
-                <h3>Instalaciones en seguridad industrial</h3>
-                <ul className="row" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                  {g.instalaciones.map((nombre) => <li key={nombre} className="tag">{nombre}</li>)}
-                </ul>
-              </div>
-            ) : null}
-            {g.alcance ? <p className="muted">{g.alcance}</p> : null}
+      <section id="medio-ambiente" className="ancla oferta oferta--medio">
+        <div className="section container stack" style={{ gap: 40 }}>
+          <Cabeza g={OFERTA[0]} />
+          <Catalogo piezas={OFERTA[0].servicios ?? []} />
+          {OFERTA[0].cierre ? <p className="oferta__cierre">{OFERTA[0].cierre}</p> : null}
+        </div>
+      </section>
+
+      <section id="calidad" className="ancla oferta oferta--calidad">
+        <div className="section container stack" style={{ gap: 40 }}>
+          <Cabeza g={OFERTA[1]} />
+          <div className="par">
+            {(OFERTA[1].servicios ?? []).map((s) => (
+              <article key={s.titulo} className="stack" style={{ gap: 8 }}>
+                <h3>{s.titulo}</h3>
+                {s.texto ? <p className="muted">{s.texto}</p> : null}
+              </article>
+            ))}
           </div>
-        </section>
-      ))}
+          {OFERTA[1].notas?.length ? (
+            <div className="llamada stack" style={{ gap: 8 }}>
+              {OFERTA[1].notas.map((n) => <p key={n}>{n}</p>)}
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <section id="ingenieria" className="ancla oferta oferta--ingenieria">
+        <div className="section container stack" style={{ gap: 48 }}>
+          <Cabeza g={OFERTA[2]} />
+          {(OFERTA[2].bloques ?? []).map((b) => (
+            <div key={b.titulo} className="stack" style={{ gap: 20 }}>
+              <div className="stack" style={{ gap: 4 }}>
+                <h3>{b.titulo}</h3>
+                <p className="muted">{b.texto}</p>
+              </div>
+              {b.pasos?.length ? <Tramo piezas={b.pasos} /> : null}
+              {b.servicios?.length ? <Expediente piezas={b.servicios} /> : null}
+              {b.notas?.map((n) => <p key={n} className="muted">{n}</p>)}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="asesoria" className="ancla oferta oferta--asesoria">
+        <div className="section container stack" style={{ gap: 40 }}>
+          <Cabeza g={OFERTA[3]} />
+          <ol className="cronologia">
+            {(OFERTA[3].pasos ?? []).map((s, i) => (
+              <li key={s.titulo}>
+                <span className="cronologia__marca" aria-hidden="true"><span className="cronologia__punto" />{i < (OFERTA[3].pasos?.length ?? 0) - 1 ? <span className="cronologia__linea" /> : null}</span>
+                <div className="stack" style={{ gap: 4 }}>
+                  <h3>{s.titulo}</h3>
+                  {s.texto ? <p className="muted">{s.texto}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {OFERTA[3].notas?.map((n) => <p key={n} className="muted">{n}</p>)}
+          {OFERTA[3].personas?.length ? (
+            <div className="stack" style={{ gap: 16 }}>
+              <h3>Un servicio para cada titular</h3>
+              <ul className="titulares">
+                {OFERTA[3].personas.map((s) => (
+                  <li key={s.titulo}>
+                    <h3>{s.titulo}</h3>
+                    {s.texto ? <p className="muted">{s.texto}</p> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {OFERTA[3].instalaciones?.length ? (
+            <div className="stack" style={{ gap: 12 }}>
+              <h3>Instalaciones en seguridad industrial</h3>
+              <ul className="oferta__tags">
+                {OFERTA[3].instalaciones.map((nombre) => <li key={nombre}>{nombre}</li>)}
+              </ul>
+            </div>
+          ) : null}
+          {OFERTA[3].alcance ? <p className="muted">{OFERTA[3].alcance}</p> : null}
+        </div>
+      </section>
 
       <BandaContacto web={web} titulo="Hablemos de su próximo proyecto" />
     </>

@@ -4,7 +4,7 @@ import { CabeceraPagina } from '@/components/web/Bloques'
 import { ContactoForm } from '@/components/web/ContactoForm'
 import { tokenFormulario } from '@/lib/consultas'
 import { titulosDeLaOferta } from '@/lib/dossier'
-import { leerWeb, telefonoHref } from '@/lib/web'
+import { leerWeb, mapaHref, mapaIncrustado, telefonoHref } from '@/lib/web'
 
 export const metadata: Metadata = {
   title: 'Contacto',
@@ -23,17 +23,26 @@ export default async function Contacto({ searchParams }: { searchParams: Promise
         <p className="lead muted">Experiencia, compromiso y soluciones adaptadas a sus necesidades. En CMC ponemos a su disposición nuestro conocimiento en calidad, medio ambiente, ingeniería y seguridad industrial.</p>
       </CabeceraPagina>
 
-      <section className="section container reparto">
-        <div className="stack reparto__estrecho" style={{ gap: 24 }}>
+      <section className="section container reparto reparto--igual">
+        <div className="contacto-lado">
           {web.sedes.map((s) => (
-            <div key={s.ciudad} className="stack" style={{ gap: 6 }}>
+            <div key={s.ciudad} className="contacto-sede">
               <h2 style={{ fontSize: 24, lineHeight: '30px' }}>{s.ciudad}</h2>
-              <a className="dato" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(`${s.direccion}, ${s.codigoPostal}`)}`} target="_blank" rel="noopener noreferrer">
+              <a className="dato" href={mapaHref(s.direccion, s.codigoPostal)} target="_blank" rel="noopener noreferrer">
                 <Icon name="pin" /> <span>{s.direccion}<br />{s.codigoPostal}</span>
               </a>
               <a className="dato" href={telefonoHref(s.telefono)}>
                 <Icon name="phone" /> <b>{s.telefono}</b>
               </a>
+              <div className="mapa-hueco">
+                <iframe
+                  className="mapa"
+                  aria-label={`Mapa de la oficina de CMC en ${s.ciudad}`}
+                  src={mapaIncrustado(s.direccion, s.codigoPostal)}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
             </div>
           ))}
           <a className="dato" href={`mailto:${web.email}`}>

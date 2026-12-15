@@ -6,6 +6,10 @@ import { MenuMovil } from './MenuMovil'
 import type { DatosWeb } from '@/lib/web'
 
 const telefonoHref = (t: string) => `tel:+34${t.replace(/\D/g, '')}`
+const mapaHref = (direccion: string, codigoPostal: string) => {
+  const calle = `${direccion.split(',').slice(0, 2).join(',').trim()}, ${codigoPostal}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(calle)}`
+}
 
 const enlaces = [
   { href: '/servicios', texto: 'Servicios' },
@@ -55,8 +59,9 @@ export function SiteFooter({ web }: { web: DatosWeb }) {
         {web.sedes.map((s) => (
           <div key={s.ciudad} className="stack" style={{ gap: 4 }}>
             <strong>{s.ciudad}</strong>
-            <span>{s.direccion}</span>
-            <span>{s.codigoPostal}</span>
+            <a href={mapaHref(s.direccion, s.codigoPostal)} target="_blank" rel="noopener noreferrer">
+              {s.direccion}<br />{s.codigoPostal}
+            </a>
             <a href={telefonoHref(s.telefono)}>{s.telefono}</a>
           </div>
         ))}
