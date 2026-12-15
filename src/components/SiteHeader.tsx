@@ -12,6 +12,7 @@ const mapaHref = (direccion: string, codigoPostal: string) => {
 }
 
 const enlaces = [
+  { href: '/', texto: 'Inicio' },
   { href: '/servicios', texto: 'Servicios' },
   { href: '/trabajos', texto: 'Trabajos' },
   { href: '/quienes-somos', texto: 'Quiénes somos' },
@@ -57,7 +58,7 @@ export function SiteFooter({ web }: { web: DatosWeb }) {
           <a href={`mailto:${web.email}`}>{web.email}</a>
         </div>
         {web.sedes.map((s) => (
-          <div key={s.ciudad} className="stack" style={{ gap: 4 }}>
+          <div key={s.ciudad} className="stack site-footer__sede" style={{ gap: 4 }}>
             <strong>{s.ciudad}</strong>
             <a href={mapaHref(s.direccion, s.codigoPostal)} target="_blank" rel="noopener noreferrer">
               {s.direccion}<br />{s.codigoPostal}

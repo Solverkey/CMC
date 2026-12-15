@@ -52,7 +52,7 @@ export function BandaContacto({ web, titulo = 'Hablemos de su proyecto' }: { web
         </div>
         <div className="stack reparto__estrecho" style={{ gap: 12 }}>
           <Link href="/contacto" className="btn btn--olive">
-            Escribirnos <Icon name="arrow" />
+            Escríbanos <Icon name="arrow" />
           </Link>
           {web.sedes.map((s) => (
             <a key={s.ciudad} href={telefonoHref(s.telefono)} className="banda__tel">
