@@ -66,16 +66,19 @@ export default async function Inicio() {
       <section className="section container stack" style={{ gap: 32 }}>
         <div className="stack" style={{ gap: 8 }}>
           <p className="eyebrow">Qué hacemos</p>
-          <h2 className="titulo-seccion">Medio ambiente, calidad, ingeniería y asesoría</h2>
+          <h2 className="titulo-seccion">Medio ambiente, gestión, líneas, ingeniería y asesoramiento</h2>
           <p className="lead muted">Un equipo multidisciplinar que aborda el proyecto de forma integral, con soluciones adaptadas a cada cliente.</p>
         </div>
         <div className="grid-auto">
           {OFERTA.map((a) => (
             <Link key={a.id} href={`/servicios#${a.id}`} className="card card--enlace stack" style={{ gap: 12 }}>
-              <span className="icono-area" aria-hidden="true"><Icon name={a.icono} size={22} /></span>
+              <span className="area-marca">
+                <span className="icono-area" aria-hidden="true"><Icon name={a.icono} size={22} /></span>
+                <span className="eyebrow">{a.label}</span>
+              </span>
               <h3>{a.titulo}</h3>
               <p className="muted">{a.texto}</p>
-              <span className="mas">{a.label} <Icon name="arrow" size={16} /></span>
+              <span className="mas">Ver el área <Icon name="arrow" size={16} /></span>
             </Link>
           ))}
         </div>

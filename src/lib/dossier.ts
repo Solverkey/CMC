@@ -22,7 +22,7 @@ export type AreaDossier = {
 export const OFERTA: AreaDossier[] = [
   {
     id: 'medio-ambiente',
-    label: 'Medio ambiente',
+    label: 'Medio Ambiente',
     icono: 'leaf',
     titulo: 'Que el proyecto sea viable, y que lo siga siendo',
     texto: 'La tramitación ambiental decide el calendario de un parque eólico, de una planta fotovoltaica o de una línea eléctrica. Preparamos el expediente ambiental con criterio técnico y damos continuidad al compromiso adquirido durante la obra y la explotación.',
@@ -38,7 +38,7 @@ export const OFERTA: AreaDossier[] = [
   },
   {
     id: 'calidad',
-    label: 'Sistemas de gestión',
+    label: 'Sistema de Gestión',
     icono: 'shield',
     titulo: 'Sistemas que sirven para gestionar',
     texto: 'Implantamos sistemas dimensionados a la organización real: la documentación imprescindible, los indicadores evaluables y los registros que demuestran lo que se hace. El certificado llega como consecuencia, no como objetivo único.',
@@ -52,44 +52,41 @@ export const OFERTA: AreaDossier[] = [
     ],
   },
   {
+    id: 'lineas',
+    label: 'Gestión de líneas eléctricas',
+    icono: 'pin',
+    titulo: 'Líneas eléctricas e infraestructuras: del proyecto a la ocupación',
+    texto: 'Partimos del proyecto de la línea y de la relación de bienes y derechos.',
+    pasos: [
+      { titulo: 'Tramitación de permisos de mutuo acuerdo antes del trámite de expropiación', texto: 'Gestionamos en campo las acciones dirigidas a que el propietario firme el mutuo acuerdo correspondiente, evitando llegar a la incoación del expediente expropiatorio.' },
+      { titulo: 'Actas previas a la ocupación', texto: 'Si no se llega al acuerdo, se realiza el levantamiento de actas previas a la ocupación.' },
+      { titulo: 'Hojas de aprecio', texto: 'Realización de hojas de aprecio para la valoración del jurado de expropiación.' },
+      { titulo: 'Pagos del jurado', texto: 'Gestión de pagos de las resoluciones del Jurado.' },
+    ],
+    notas: ['Instalaciones de evacuación: la tramitación condiciona el calendario de puesta en servicio.'],
+  },
+  {
     id: 'ingenieria',
     label: 'Ingeniería',
     icono: 'file',
-    titulo: 'Del proyecto a la instalación en servicio',
-    texto: 'Líneas eléctricas e infraestructuras, y la legalización de instalaciones. El cliente recibe la instalación en servicio y con la documentación cerrada, sin tener que perseguir a tres interlocutores distintos.',
-    bloques: [
-      {
-        titulo: 'Líneas eléctricas e infraestructuras',
-        texto: 'Del proyecto a la ocupación. Partimos del proyecto de la línea y de la relación de bienes y derechos.',
-        pasos: [
-          { titulo: 'Permisos de mutuo acuerdo', texto: 'Antes del trámite de expropiación. Gestionamos en campo las acciones dirigidas a que el propietario firme el mutuo acuerdo, evitando llegar a la incoación del expediente expropiatorio.' },
-          { titulo: 'Actas previas a la ocupación', texto: 'Si no se llega al acuerdo, se realiza el levantamiento de actas previas a la ocupación.' },
-          { titulo: 'Hojas de aprecio', texto: 'Para la valoración del jurado de expropiación.' },
-          { titulo: 'Pagos del jurado', texto: 'Gestión de pagos de las resoluciones del Jurado.' },
-        ],
-        notas: ['Instalaciones de evacuación: la tramitación condiciona el calendario de puesta en servicio.'],
-      },
-      {
-        titulo: 'Seguridad industrial',
-        texto: 'Redactamos el proyecto, lo tramitamos y lo legalizamos.',
-        servicios: [
-          { titulo: 'Redacción de proyectos', texto: 'Instalaciones fotovoltaicas, aerotermia, biomasa y otras instalaciones de energías renovables, así como de baja tensión, con emisión del certificado de fin de obra.' },
-          { titulo: 'Subvenciones y ayudas', texto: 'Tramitación de subvenciones y gestión de ayudas asociadas a la inversión.' },
-          { titulo: 'Permisos administrativos', texto: 'Ante los organismos que intervienen en cada instalación.' },
-          { titulo: 'Legalización', texto: 'De la instalación ante los diferentes organismos competentes.' },
-          { titulo: 'Acceso y conexión', texto: 'Permisos de acceso y conexión ante la empresa distribuidora.' },
-          { titulo: 'Integración del expediente', texto: 'Cuando el proyecto requiere además evaluación ambiental o gestión de terrenos.' },
-        ],
-        notas: [
-          'Generación y evacuación: dos expedientes que conviene llevar coordinados.',
-          'Muchas instalaciones se retrasan por el permiso de acceso y conexión o por una legalización incompleta, no por la tecnología. Trabajamos ese tramo con detalle porque es el que determina cuándo empieza a producir la instalación.',
-        ],
-      },
+    titulo: 'Seguridad industrial',
+    texto: 'Redactamos el proyecto, lo tramitamos y lo legalizamos. El cliente recibe la instalación en servicio y con la documentación cerrada, sin tener que perseguir a tres interlocutores distintos.',
+    servicios: [
+      { titulo: 'Redacción de proyectos', texto: 'Instalaciones fotovoltaicas, aerotermia, biomasa y otras instalaciones de energías renovables, así como de baja tensión, con emisión del certificado de fin de obra.' },
+      { titulo: 'Subvenciones y ayudas', texto: 'Tramitación de subvenciones y gestión de ayudas asociadas a la inversión.' },
+      { titulo: 'Permisos administrativos', texto: 'Ante los organismos que intervienen en cada instalación.' },
+      { titulo: 'Legalización', texto: 'De la instalación ante los diferentes organismos competentes.' },
+      { titulo: 'Acceso y conexión', texto: 'Permisos de acceso y conexión ante la empresa distribuidora.' },
+      { titulo: 'Integración del expediente', texto: 'Cuando el proyecto requiere además evaluación ambiental o gestión de terrenos.' },
+    ],
+    notas: [
+      'Generación y evacuación: dos expedientes que conviene llevar coordinados.',
+      'Muchas instalaciones se retrasan por el permiso de acceso y conexión o por una legalización incompleta, no por la tecnología. Trabajamos ese tramo con detalle porque es el que determina cuándo empieza a producir la instalación.',
     ],
   },
   {
     id: 'asesoria',
-    label: 'Asesoría técnica',
+    label: 'Asesoramiento Técnico',
     icono: 'building',
     titulo: 'Control, cumplimiento normativo y tranquilidad',
     texto: 'Asesoramiento especializado en seguridad industrial para facilitar a los titulares el cumplimiento de sus obligaciones reglamentarias. Analizamos la situación administrativa y documental de las instalaciones e identificamos necesidades de regularización e inspección periódica.',

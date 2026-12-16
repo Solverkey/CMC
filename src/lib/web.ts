@@ -29,7 +29,7 @@ export type DatosWeb = {
 export const WEB_POR_DEFECTO: DatosWeb = {
   portada: {
     antetitulo: 'Logroño · Desde 2000',
-    titulo: 'Calidad, medio ambiente e ingeniería al servicio de sus proyectos',
+    titulo: 'Calidad, Medio Ambiente e Ingeniería',
     subtitulo: 'Soluciones integrales de consultoría, ingeniería y asesoramiento técnico.',
     videos: [],
   },

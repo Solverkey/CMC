@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { BandaContacto, CabeceraPagina, Parrafos } from '@/components/web/Bloques'
 import { CifrasArbol } from '@/components/web/CifrasArbol'
+import { OFERTA } from '@/lib/dossier'
 import { leerWeb } from '@/lib/web'
 
 const PASOS = [
@@ -25,6 +26,9 @@ export default async function QuienesSomos() {
       <section className="section container reparto">
         <div className="stack reparto__ancho" style={{ gap: 16 }}>
           <h2 className="titulo-seccion">Presentación</h2>
+          <ul className="oferta__tags" aria-label="Áreas">
+            {OFERTA.map((a) => <li key={a.id}>{a.label}</li>)}
+          </ul>
           <Parrafos texto={web.presentacion} className="lead" />
         </div>
         <CifrasArbol />

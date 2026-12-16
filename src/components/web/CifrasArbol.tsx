@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 const CIFRAS = [
   { hasta: 2000, etiqueta: 'En Logroño' },
   { hasta: 2007, etiqueta: 'Con Iberdrola' },
-  { hasta: 4, etiqueta: 'Áreas' },
+  { hasta: 5, etiqueta: 'Áreas' },
 ] as const
 
 const COPA: [number, number, number, string][] = [

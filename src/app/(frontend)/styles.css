@@ -251,9 +251,12 @@ html { scroll-behavior: smooth; }
 .reparto > .reparto__estrecho { flex: 1 1 240px; }
 .seccion-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
 .seccion-cabeza > .stack { min-width: 0; flex: 1 1 240px; }
+.area-marca { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.area-marca .eyebrow { text-wrap: balance; }
 .area-cabeza { display: flex; align-items: flex-start; gap: 16px; }
 .area-cabeza > .stack { min-width: 0; }
 .oferta--calidad { background: var(--surface-sunken); }
+.oferta--lineas { background: var(--surface); }
 .oferta--ingenieria { background: var(--surface-raised); }
 .oferta__cierre { max-width: 68ch; font-size: 18px; line-height: 28px; }
 .catalogo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
