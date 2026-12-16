@@ -97,7 +97,7 @@ export default async function ServiciosPage() {
           </div>
           {oferta('calidad').notas?.length ? (
             <div className="llamada stack" style={{ gap: 8 }}>
-              {oferta('calidad').notas.map((n) => <p key={n}>{n}</p>)}
+              {oferta('calidad').notas?.map((n) => <p key={n}>{n}</p>)}
             </div>
           ) : null}
         </div>
@@ -138,7 +138,7 @@ export default async function ServiciosPage() {
             <div className="stack" style={{ gap: 16 }}>
               <h3>Un servicio para cada titular</h3>
               <ul className="titulares">
-                {oferta('asesoria').personas.map((s) => (
+                {oferta('asesoria').personas?.map((s) => (
                   <li key={s.titulo}>
                     <h3>{s.titulo}</h3>
                     {s.texto ? <p className="muted">{s.texto}</p> : null}
@@ -151,7 +151,7 @@ export default async function ServiciosPage() {
             <div className="stack" style={{ gap: 12 }}>
               <h3>Instalaciones en seguridad industrial</h3>
               <ul className="oferta__tags">
-                {oferta('asesoria').instalaciones.map((nombre) => <li key={nombre}>{nombre}</li>)}
+                {oferta('asesoria').instalaciones?.map((nombre) => <li key={nombre}>{nombre}</li>)}
               </ul>
             </div>
           ) : null}
