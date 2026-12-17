@@ -14,7 +14,6 @@ const mapaHref = (direccion: string, codigoPostal: string) => {
 const enlaces = [
   { href: '/', texto: 'Inicio' },
   { href: '/servicios', texto: 'Servicios' },
-  { href: '/trabajos', texto: 'Trabajos' },
   { href: '/quienes-somos', texto: 'Quiénes somos' },
   { href: '/contacto', texto: 'Contacto' },
 ]

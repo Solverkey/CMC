@@ -7,7 +7,7 @@ import { BandaContacto } from '@/components/web/Bloques'
 import { PastillasPortada } from '@/components/web/PastillasPortada'
 import { videosRemotos, videosSueltos } from '@/lib/portada'
 import { OFERTA } from '@/lib/dossier'
-import { clientesDe, leerWeb, trabajosPublicados } from '@/lib/web'
+import { leerWeb } from '@/lib/web'
 
 export async function generateMetadata(): Promise<Metadata> {
   const web = await leerWeb()
@@ -15,8 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Inicio() {
-  const [web, trabajos] = await Promise.all([leerWeb(), trabajosPublicados()])
-  const clientes = clientesDe(trabajos)
+  const web = await leerWeb()
   const { portada } = web
   const videos = [...new Set([...(await videosRemotos()), ...portada.videos, ...videosSueltos()])]
 
@@ -101,36 +100,6 @@ export default async function Inicio() {
           <VistaPortal />
         </div>
       </section>
-
-      {trabajos.length ? (
-        <section className="section container stack" style={{ gap: 32 }}>
-          <div className="seccion-cabeza">
-            <div className="stack" style={{ gap: 8 }}>
-              <p className="eyebrow">Trabajos realizados</p>
-              <h2 className="titulo-seccion">Experiencia sobre el terreno</h2>
-            </div>
-            <Link href="/trabajos" className="btn btn--secondary">Ver todos los trabajos</Link>
-          </div>
-          <ol className="referencias referencias--breve">
-            {trabajos.slice(0, 3).map((t) => (
-              <li key={t.id}>
-                <p className="referencias__lado">
-                  <span className="referencias__quien">{[t.lugar, t.cliente].filter(Boolean).join(' · ')}</span>
-                </p>
-                <h3>{t.titulo}</h3>
-              </li>
-            ))}
-          </ol>
-          {clientes.length ? (
-            <div className="stack" style={{ gap: 12 }}>
-              <p className="eyebrow">Han confiado en nosotros</p>
-              <ul className="clientes">
-                {clientes.map((c) => <li key={c}>{c}</li>)}
-              </ul>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
 
       <BandaContacto web={web} />
     </>
